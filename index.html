@@ -311,7 +311,7 @@
         overflow: hidden;
         user-select: none;
         pointer-events: none;
-        font-weight: 500;
+        font-weight: 600;
       }
 
       .nav-link::after {
@@ -401,6 +401,44 @@
         50% {
           opacity: 0.25;
         }
+      }
+
+      /* ===== MOBILE BURGER BUTTON (HIDDEN ON DESKTOP) ===== */
+      .burger-btn {
+        display: none;
+        position: relative;
+        z-index: 1200;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-end;
+        gap: 6px;
+      }
+
+      .burger-line {
+        display: block;
+        width: 20px;
+        height: 1.5px;
+        background-color: var(--ink);
+        transform-origin: center;
+        transition:
+          transform 0.4s var(--ease-out),
+          background-color 0.25s var(--ease-out);
+      }
+
+      .burger-btn:hover .burger-line,
+      .burger-btn.open .burger-line {
+        background-color: var(--hover);
+      }
+
+      .burger-btn.open .burger-line:first-child {
+        transform: translateY(3.75px) rotate(45deg);
+      }
+
+      .burger-btn.open .burger-line:last-child {
+        transform: translateY(-3.75px) rotate(-45deg);
       }
 
       /* ===== MEDIA CONTAINERS ===== */
@@ -590,9 +628,104 @@
         }
 
         .site-header {
-          flex-direction: column;
-          align-items: flex-start;
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+          flex-wrap: nowrap;
           gap: 16px;
+        }
+
+        .header-controls {
+          margin-left: auto;
+          flex-wrap: nowrap;
+          gap: 16px;
+        }
+
+        .audio-btn {
+          margin-left: 0;
+          padding-left: 0;
+          border-left: none;
+        }
+
+        .burger-btn {
+          display: inline-flex;
+        }
+
+        /* Fullscreen frosted menu sliding in from the right */
+        .header-nav {
+          position: fixed;
+          inset: 0;
+          z-index: 1100;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: flex-start;
+          gap: 22px;
+          padding: 80px clamp(28px, 10vw, 64px);
+          background-color: rgba(241, 241, 241, 0.72);
+          -webkit-backdrop-filter: blur(20px) saturate(135%);
+          backdrop-filter: blur(20px) saturate(135%);
+          opacity: 0;
+          visibility: hidden;
+          pointer-events: none;
+          transform: translateX(100%);
+          transition:
+            opacity 0.4s var(--ease-out),
+            transform 0.48s var(--ease-out),
+            visibility 0s linear 0.48s;
+        }
+
+        .header-nav.open {
+          opacity: 1;
+          visibility: visible;
+          pointer-events: auto;
+          transform: translateX(0);
+          transition:
+            opacity 0.4s var(--ease-out),
+            transform 0.48s var(--ease-out),
+            visibility 0s;
+        }
+
+        .header-nav .nav-link {
+          align-items: flex-start;
+          font-size: 1.3rem;
+          font-weight: 500;
+          letter-spacing: 0.4px;
+          padding: 4px 0;
+          opacity: 0;
+          transform: translateX(20px);
+          transition:
+            opacity 0.2s var(--ease-out),
+            transform 0.2s var(--ease-out),
+            color 0.25s var(--ease-out);
+        }
+
+        .header-nav.open .nav-link {
+          opacity: 1;
+          transform: translateX(0);
+          transition:
+            opacity 0.45s var(--ease-out),
+            transform 0.45s var(--ease-out),
+            color 0.25s var(--ease-out);
+        }
+
+        .header-nav.open .nav-link:nth-child(1) {
+          transition-delay: 0.08s;
+        }
+        .header-nav.open .nav-link:nth-child(2) {
+          transition-delay: 0.12s;
+        }
+        .header-nav.open .nav-link:nth-child(3) {
+          transition-delay: 0.16s;
+        }
+        .header-nav.open .nav-link:nth-child(4) {
+          transition-delay: 0.2s;
+        }
+        .header-nav.open .nav-link:nth-child(5) {
+          transition-delay: 0.24s;
+        }
+        .header-nav.open .nav-link:nth-child(6) {
+          transition-delay: 0.28s;
         }
 
         .content-column {
@@ -622,14 +755,6 @@
           grid-row: auto;
           order: 3;
           margin-top: 8px;
-        }
-      }
-
-      @media (max-width: 560px) {
-        .audio-btn {
-          margin-left: 0;
-          padding-left: 0;
-          border-left: none;
         }
       }
 
@@ -799,7 +924,7 @@
           >
 
           <div class="header-controls">
-            <nav class="header-nav" aria-label="Primary">
+            <nav class="header-nav" id="primaryNav" aria-label="Primary">
               <button
                 type="button"
                 class="nav-link"
@@ -865,6 +990,18 @@
             >
               <span class="audio-dot" aria-hidden="true"></span>
               <span class="audio-label">play</span>
+            </button>
+
+            <button
+              type="button"
+              class="burger-btn"
+              id="burgerToggle"
+              aria-expanded="false"
+              aria-controls="primaryNav"
+              aria-label="Open menu"
+            >
+              <span class="burger-line" aria-hidden="true"></span>
+              <span class="burger-line" aria-hidden="true"></span>
             </button>
           </div>
         </header>
@@ -1062,7 +1199,7 @@
                   listeners to join his newsletter—helping build a quieter space
                   away from the algorithms to gather around what truly matters.
                 </p>
-                
+                <p>Much love to you all.</p>
               </div>
             </div>
           </div>
@@ -1157,6 +1294,44 @@
         if (yearEl) {
           yearEl.textContent = String(new Date().getFullYear());
         }
+
+        // ===== MOBILE BURGER MENU =====
+        const primaryNav = document.getElementById("primaryNav");
+        const burgerBtn = document.getElementById("burgerToggle");
+        const mobileQuery = window.matchMedia("(max-width: 900px)");
+
+        function setMobileMenu(open) {
+          const isOpen = open && mobileQuery.matches;
+          primaryNav.classList.toggle("open", isOpen);
+          burgerBtn.classList.toggle("open", isOpen);
+          burgerBtn.setAttribute("aria-expanded", String(isOpen));
+          burgerBtn.setAttribute(
+            "aria-label",
+            isOpen ? "Close menu" : "Open menu",
+          );
+          document.body.style.overflow = isOpen ? "hidden" : "";
+        }
+
+        burgerBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setMobileMenu(!primaryNav.classList.contains("open"));
+        });
+
+        primaryNav.addEventListener("click", (e) => {
+          if (!mobileQuery.matches || !primaryNav.classList.contains("open")) {
+            return;
+          }
+          // Clicking anywhere on the blurred overlay or on a link closes the menu
+          if (e.target === primaryNav || e.target.closest(".nav-link")) {
+            setMobileMenu(false);
+          }
+        });
+
+        mobileQuery.addEventListener("change", (e) => {
+          if (!e.matches) {
+            setMobileMenu(false);
+          }
+        });
 
         // ===== PANEL CONTROLLER =====
         let openTimer = null;
@@ -1255,6 +1430,7 @@
           entry.triggers.forEach((trigger) => {
             trigger.addEventListener("click", (e) => {
               e.preventDefault();
+              setMobileMenu(false);
               openEntry(entry, trigger);
             });
           });
@@ -1296,6 +1472,11 @@
 
         document.addEventListener("keydown", (e) => {
           if (e.key === "Escape") {
+            if (primaryNav.classList.contains("open")) {
+              setMobileMenu(false);
+              burgerBtn.focus({ preventScroll: true });
+              return;
+            }
             const hasActive = panels.some(({ panel }) =>
               panel.classList.contains("active"),
             );

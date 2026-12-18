@@ -22,6 +22,14 @@
         font-display: swap;
       }
 
+      @font-face {
+        font-family: "Sequel Sans Black Disp";
+        src: url("fonts/Sequel%20Sans%20Black%20Disp.otf") format("opentype");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+
       :root {
         --bg: #f1f1f1;
         --ink: #323232;
@@ -63,6 +71,7 @@
         font-weight: 400;
         min-height: 100vh;
         overflow-x: hidden;
+        overflow-x: clip;
         -webkit-tap-highlight-color: transparent;
         scrollbar-width: none;
         -ms-overflow-style: none;
@@ -662,6 +671,7 @@
           align-items: flex-start;
           gap: 22px;
           padding: 80px clamp(28px, 10vw, 64px);
+          overflow-y: auto;
           background-color: rgba(241, 241, 241, 0.72);
           -webkit-backdrop-filter: blur(20px) saturate(135%);
           backdrop-filter: blur(20px) saturate(135%);
@@ -688,9 +698,15 @@
 
         .header-nav .nav-link {
           align-items: flex-start;
-          font-size: 1.3rem;
-          font-weight: 500;
-          letter-spacing: 0.4px;
+          font-family:
+            "Sequel Sans Black Disp", "Avenir Next", "Helvetica Neue",
+            Helvetica, Arial, sans-serif;
+          font-size: 1.45rem;
+          font-weight: 400;
+          font-synthesis-weight: none;
+          letter-spacing: 0.04em;
+          line-height: 1.15;
+          text-transform: uppercase;
           padding: 4px 0;
           opacity: 0;
           transform: translateX(20px);
@@ -698,6 +714,12 @@
             opacity 0.2s var(--ease-out),
             transform 0.2s var(--ease-out),
             color 0.25s var(--ease-out);
+        }
+
+        .header-nav .nav-link::before,
+        .header-nav .nav-link:hover,
+        .header-nav .nav-link[aria-expanded="true"] {
+          font-weight: 400;
         }
 
         .header-nav.open .nav-link {
@@ -750,6 +772,22 @@
           border-top: 1px solid var(--ink);
         }
 
+        .shows-venue-name {
+          display: block;
+        }
+
+        .shows-sep {
+          display: none;
+        }
+
+        .shows-location {
+          display: block;
+          margin-top: 2px;
+          font-size: 0.76rem;
+          line-height: 1.35;
+          opacity: 0.78;
+        }
+
         .copyright {
           grid-column: 1;
           grid-row: auto;
@@ -761,6 +799,13 @@
       @media (max-width: 480px) {
         .shows-list li {
           gap: 12px;
+          padding: 11px 0;
+          font-size: 0.78rem;
+        }
+
+        .shows-date,
+        .shows-location {
+          font-size: 0.74rem;
         }
 
         .panel-header {
@@ -826,76 +871,117 @@
           <ul class="shows-list">
             <li>
               <span class="shows-venue"
-                >Lotus World Music &amp; Arts Festival, Bloomington, IN</span
+                ><span class="shows-venue-name"
+                  >Lotus World Music &amp; Arts Festival</span
+                ><span class="shows-sep" aria-hidden="true">, </span
+                ><span class="shows-location">Bloomington, IN</span></span
               >
               <span class="shows-date">Oct 2, 2026</span>
             </li>
             <li>
-              <span class="shows-venue">Montana Folk Festival, Butte, MT</span>
+              <span class="shows-venue"
+                ><span class="shows-venue-name">Montana Folk Festival</span
+                ><span class="shows-sep" aria-hidden="true">, </span
+                ><span class="shows-location">Butte, MT</span></span
+              >
               <span class="shows-date">Jul 10, 2026</span>
             </li>
             <li>
               <span class="shows-venue"
-                >National Geographic Museum of Exploration, Washington, DC</span
+                ><span class="shows-venue-name"
+                  >National Geographic Museum of Exploration</span
+                ><span class="shows-sep" aria-hidden="true">, </span
+                ><span class="shows-location">Washington, DC</span></span
               >
               <span class="shows-date">Jun 27, 2026</span>
             </li>
             <li>
-              <span class="shows-venue">Opus 40, Saugerties, NY</span>
+              <span class="shows-venue"
+                ><span class="shows-venue-name">Opus 40</span
+                ><span class="shows-sep" aria-hidden="true">, </span
+                ><span class="shows-location">Saugerties, NY</span></span
+              >
               <span class="shows-date">Jun 20, 2026</span>
             </li>
             <li>
               <span class="shows-venue"
-                >West Kortright Centre, East Meredith, NY</span
+                ><span class="shows-venue-name">West Kortright Centre</span
+                ><span class="shows-sep" aria-hidden="true">, </span
+                ><span class="shows-location">East Meredith, NY</span></span
               >
               <span class="shows-date">May 29, 2026</span>
             </li>
             <li>
               <span class="shows-venue"
-                >The Cedar Cultural Center, Minneapolis, MN</span
+                ><span class="shows-venue-name">The Cedar Cultural Center</span
+                ><span class="shows-sep" aria-hidden="true">, </span
+                ><span class="shows-location">Minneapolis, MN</span></span
               >
               <span class="shows-date">Mar 28, 2026</span>
             </li>
             <li>
-              <span class="shows-venue">Global Fest, New York, NY</span>
+              <span class="shows-venue"
+                ><span class="shows-venue-name">Global Fest</span
+                ><span class="shows-sep" aria-hidden="true">, </span
+                ><span class="shows-location">New York, NY</span></span
+              >
               <span class="shows-date">Jan 11, 2026</span>
             </li>
             <li>
               <span class="shows-venue"
-                >Permanent Records Roadhouse, Los Angeles, CA</span
+                ><span class="shows-venue-name"
+                  >Permanent Records Roadhouse</span
+                ><span class="shows-sep" aria-hidden="true">, </span
+                ><span class="shows-location">Los Angeles, CA</span></span
               >
               <span class="shows-date">Nov 23, 2025</span>
             </li>
             <li>
               <span class="shows-venue"
-                >The 4 Star Theater, San Francisco, CA</span
+                ><span class="shows-venue-name">The 4 Star Theater</span
+                ><span class="shows-sep" aria-hidden="true">, </span
+                ><span class="shows-location">San Francisco, CA</span></span
               >
               <span class="shows-date">Nov 21, 2025</span>
             </li>
             <li>
               <span class="shows-venue"
-                >KEXP Live Performance, Seattle, WA</span
+                ><span class="shows-venue-name">KEXP Live Performance</span
+                ><span class="shows-sep" aria-hidden="true">, </span
+                ><span class="shows-location">Seattle, WA</span></span
               >
               <span class="shows-date">Nov 12, 2025</span>
             </li>
             <li>
               <span class="shows-venue"
-                >Celebrate Brooklyn by BRIC, Brooklyn, NY</span
+                ><span class="shows-venue-name">Celebrate Brooklyn by BRIC</span
+                ><span class="shows-sep" aria-hidden="true">, </span
+                ><span class="shows-location">Brooklyn, NY</span></span
               >
               <span class="shows-date">Jun 20, 2025</span>
             </li>
             <li>
               <span class="shows-venue"
-                >Brooklyn Academy of Music, Brooklyn, NY</span
+                ><span class="shows-venue-name">Brooklyn Academy of Music</span
+                ><span class="shows-sep" aria-hidden="true">, </span
+                ><span class="shows-location">Brooklyn, NY</span></span
               >
               <span class="shows-date">May 4, 2025</span>
             </li>
             <li>
-              <span class="shows-venue">Pioneer Works, Brooklyn, NY</span>
+              <span class="shows-venue"
+                ><span class="shows-venue-name">Pioneer Works</span
+                ><span class="shows-sep" aria-hidden="true">, </span
+                ><span class="shows-location">Brooklyn, NY</span></span
+              >
               <span class="shows-date">Apr 13, 2025</span>
             </li>
             <li>
-              <span class="shows-venue">Public Records, Brooklyn, NY</span>
+              <span class="shows-venue"
+                ><span class="shows-venue-name">Public Records</span
+                ><span class="shows-sep" aria-hidden="true">, </span
+                ><span class="shows-location">Brooklyn, NY</span></span
+              >
               <span class="shows-date">Dec 11, 2024</span>
             </li>
           </ul>

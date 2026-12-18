@@ -818,17 +818,19 @@
         .nav-social {
           display: flex;
           flex-wrap: wrap;
-          gap: 12px 18px;
+          align-items: center;
+          gap: 10px clamp(8px, 2.8vw, 18px);
         }
 
         .nav-social-link {
           font-family:
             "Avenir Next", "Avenir", "Helvetica Neue", Helvetica, Arial,
             sans-serif;
-          font-size: 0.7rem;
+          font-size: clamp(0.55rem, 2.4vw, 0.7rem);
           font-weight: 500;
-          letter-spacing: 1.5px;
+          letter-spacing: clamp(0.5px, 0.22vw, 1.4px);
           text-transform: uppercase;
+          white-space: nowrap;
           color: var(--ink);
           padding: 0 0 2px;
           border-bottom: 1px solid var(--ink);
@@ -1582,16 +1584,15 @@
               mobileQuery.matches &&
               primaryNav.contains(entry.lastTrigger) &&
               !primaryNav.classList.contains("open");
-            const focusTarget = hiddenMobileNav ? burgerBtn : entry.lastTrigger;
+            const focusTarget = hiddenMobileNav
+              ? burgerBtn
+              : entry.lastTrigger;
             focusTarget.focus({ preventScroll: true });
             entry.lastTrigger = null;
           }
         }
 
-        function deactivateAll(
-          restoreFocus = false,
-          includePersistent = false,
-        ) {
+        function deactivateAll(restoreFocus = false, includePersistent = false) {
           clearTimeout(openTimer);
           panels.forEach((entry) => {
             if (!includePersistent && entry.closeOnXOnly) return;

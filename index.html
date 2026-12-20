@@ -80,8 +80,8 @@
       }
 
       ::selection {
-        background-color: var(--hover);
-        color: var(--bg);
+        background-color: #323232;
+        color: #f1f1f1;
       }
 
       a,
@@ -218,18 +218,18 @@
 
       .shows-actions {
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         align-items: center;
-        gap: 10px clamp(10px, 2.8vw, 20px);
+        gap: clamp(12px, 3vw, 20px);
         margin-top: 8px;
       }
 
       .shows-action-link {
         display: inline-flex;
         align-items: center;
-        font-size: clamp(0.56rem, 2.4vw, 0.7rem);
+        font-size: clamp(0.54rem, 2.1vw, 0.64rem);
         font-weight: 500;
-        letter-spacing: clamp(0.5px, 0.22vw, 1.4px);
+        letter-spacing: clamp(0.6px, 0.2vw, 1.2px);
         text-transform: uppercase;
         white-space: nowrap;
         border-bottom: 1px solid var(--ink);
@@ -301,7 +301,8 @@
         display: contents;
       }
 
-      .nav-brand,
+      .nav-header,
+      .nav-photo,
       .nav-footer {
         display: none;
       }
@@ -368,7 +369,7 @@
       .audio-btn {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
+        gap: 8px;
         font-size: 0.78rem;
         font-weight: 500;
         letter-spacing: 0.5px;
@@ -380,14 +381,38 @@
         transition: color 0.25s var(--ease-out);
       }
 
-      .audio-dot {
-        width: 5px;
-        height: 5px;
-        background-color: var(--ink);
+      .audio-eq {
+        display: inline-flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 11px;
         opacity: 0.45;
+        transition: opacity 0.25s var(--ease-out);
+      }
+
+      .audio-eq-bar {
+        display: block;
+        width: 1.5px;
+        height: 100%;
+        border-radius: 1px;
+        background-color: currentColor;
+        transform-origin: center bottom;
         transition:
-          opacity 0.25s var(--ease-out),
+          transform 0.3s var(--ease-out),
           background-color 0.25s var(--ease-out);
+      }
+
+      .audio-eq-bar:nth-child(1) {
+        transform: scaleY(0.32);
+      }
+      .audio-eq-bar:nth-child(2) {
+        transform: scaleY(0.62);
+      }
+      .audio-eq-bar:nth-child(3) {
+        transform: scaleY(0.45);
+      }
+      .audio-eq-bar:nth-child(4) {
+        transform: scaleY(0.28);
       }
 
       .audio-btn:hover {
@@ -395,8 +420,7 @@
         font-weight: 600;
       }
 
-      .audio-btn:hover .audio-dot {
-        background-color: var(--hover);
+      .audio-btn:hover .audio-eq {
         opacity: 1;
       }
 
@@ -404,19 +428,30 @@
         color: var(--accent);
       }
 
-      .audio-btn.is-playing .audio-dot {
-        background-color: var(--accent);
+      .audio-btn.is-playing .audio-eq {
         opacity: 1;
-        animation: pulse-dot 1.6s ease-in-out infinite;
       }
 
-      @keyframes pulse-dot {
+      .audio-btn.is-playing .audio-eq-bar:nth-child(1) {
+        animation: eq-wave 1.8s ease-in-out infinite;
+      }
+      .audio-btn.is-playing .audio-eq-bar:nth-child(2) {
+        animation: eq-wave 1.45s ease-in-out -0.5s infinite;
+      }
+      .audio-btn.is-playing .audio-eq-bar:nth-child(3) {
+        animation: eq-wave 2.05s ease-in-out -1s infinite;
+      }
+      .audio-btn.is-playing .audio-eq-bar:nth-child(4) {
+        animation: eq-wave 1.65s ease-in-out -0.35s infinite;
+      }
+
+      @keyframes eq-wave {
         0%,
         100% {
-          opacity: 1;
+          transform: scaleY(0.24);
         }
         50% {
-          opacity: 0.25;
+          transform: scaleY(1);
         }
       }
 
@@ -481,31 +516,44 @@
         aspect-ratio: 1;
       }
 
-      .media-trigger {
-        display: block;
-        width: 100%;
-        height: 100%;
-        padding: 0;
-      }
-
-      .media-trigger:focus-visible {
-        outline-offset: -3px;
-      }
-
-      .photo-container > img,
-      .album-container .media-trigger img {
+      .photo-container > img {
         width: 100%;
         height: auto;
         -webkit-user-drag: none;
         user-select: none;
       }
 
-      .album-container .media-trigger img {
+      .album-container > img {
+        width: 100%;
         height: 100%;
         object-fit: cover;
+        -webkit-user-drag: none;
+        user-select: none;
       }
 
-      /* ===== IN-CONTAINER PANELS (ABOUT, NEWS & MAFHUM) ===== */
+      .album-caption {
+        display: inline-block;
+        margin-top: 10px;
+        font-size: 0.6rem;
+        font-weight: 500;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+        color: var(--ink);
+        border-bottom: 1px solid var(--ink);
+        padding-bottom: 1px;
+        transition:
+          color 0.25s var(--ease-out),
+          border-color 0.25s var(--ease-out),
+          opacity 0.25s var(--ease-out);
+      }
+
+      .album-caption:hover {
+        color: var(--hover);
+        border-bottom-color: var(--hover);
+        opacity: 0.65;
+      }
+
+      /* ===== IN-CONTAINER PANELS (STORY & UPDATES) ===== */
       .in-container-panel {
         position: absolute;
         inset: 0;
@@ -608,36 +656,17 @@
         margin-bottom: 0;
       }
 
-      .panel-link {
-        display: inline-block;
-        margin-top: 18px;
-        font-size: 0.7rem;
-        font-weight: 600;
-        letter-spacing: 1.5px;
-        text-transform: lowercase;
-        border-bottom: 1px solid var(--ink);
-        padding-bottom: 2px;
-        color: var(--ink);
-        transition:
-          color 0.25s var(--ease-out),
-          border-color 0.25s var(--ease-out);
-      }
-
-      .panel-link:hover {
-        color: var(--hover);
-        border-bottom-color: var(--hover);
-      }
-
       /* ===== COPYRIGHT ===== */
       .copyright {
         grid-column: 2;
         grid-row: 2;
         margin-top: 8px;
-        font-size: 0.74rem;
+        font-size: clamp(0.6rem, 2.2vw, 0.7rem);
         font-weight: 400;
-        letter-spacing: 0.6px;
+        letter-spacing: 0.4px;
         color: var(--ink);
         opacity: 0.75;
+        white-space: nowrap;
       }
 
       /* ===== RESPONSIVE: TABLET & MOBILE ===== */
@@ -673,7 +702,7 @@
           display: inline-flex;
         }
 
-        /* Fullscreen solid menu sliding in from the right */
+        /* Fullscreen menu matching exact site colors (#f1f1f1 bg, #323232 ink) */
         .header-nav {
           position: fixed;
           inset: 0;
@@ -681,13 +710,15 @@
           display: flex;
           flex-direction: column;
           justify-content: flex-start;
-          align-items: flex-start;
-          gap: 24px;
-          padding: 88px clamp(28px, 10vw, 64px)
-            max(28px, env(safe-area-inset-bottom));
+          align-items: stretch;
+          gap: 20px;
+          width: 100%;
+          padding: 24px 20px max(28px, env(safe-area-inset-bottom));
           overflow-y: auto;
+          overflow-x: hidden;
           overscroll-behavior: contain;
           background-color: var(--bg);
+          color: var(--ink);
           opacity: 0;
           visibility: hidden;
           pointer-events: none;
@@ -709,28 +740,52 @@
             visibility 0s;
         }
 
-        .nav-brand {
-          display: inline-block;
-          position: absolute;
-          top: 26px;
-          left: 20px;
+        /* Top bar: logo aligned pixel-for-pixel with page header */
+        .nav-header {
+          display: flex;
+          align-items: center;
+          justify-content: flex-start;
+          width: 100%;
+          padding-bottom: 22px;
+          border-bottom: 1px solid var(--ink);
           opacity: 0;
+          transform: translateY(-6px);
           transition:
-            opacity 0.35s var(--ease-out),
-            color 0.25s var(--ease-out);
+            opacity 0.25s var(--ease-out),
+            transform 0.25s var(--ease-out);
         }
 
-        .header-nav.open .nav-brand {
+        .header-nav.open .nav-header {
           opacity: 1;
-          transition-delay: 0.08s;
+          transform: translateY(0);
+          transition:
+            opacity 0.4s var(--ease-out) 0.08s,
+            transform 0.4s var(--ease-out) 0.08s;
         }
 
+        .nav-brand {
+          display: inline-flex;
+          align-items: center;
+          min-height: 32px;
+          padding-right: 48px;
+          color: var(--ink);
+          transition: color 0.25s var(--ease-out);
+        }
+
+        .nav-brand:hover,
+        .nav-brand:focus-visible {
+          color: var(--hover);
+        }
+
+        /* Menu row directly above photo, mirroring desktop */
         .nav-links {
           display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 16px;
-          margin-block: auto;
+          flex-direction: row;
+          flex-wrap: nowrap;
+          align-items: center;
+          justify-content: flex-start;
+          width: 100%;
+          gap: clamp(14px, 4.5vw, 24px);
         }
 
         .header-nav .nav-link {
@@ -738,69 +793,94 @@
           font-family:
             "Avenir Next", "Avenir", "Helvetica Neue", Helvetica, Arial,
             sans-serif;
-          font-size: 0.85rem;
-          font-weight: 500;
-          letter-spacing: 1.6px;
-          text-transform: uppercase;
-          padding: 0 0 2px;
-          border-bottom: 1px solid var(--ink);
+          font-size: clamp(0.82rem, 3vw, 0.9rem);
+          font-weight: 400;
+          letter-spacing: 0.3px;
+          text-transform: lowercase;
+          white-space: nowrap;
+          color: var(--ink);
+          padding: 2px 0;
           opacity: 0;
-          transform: translateX(20px);
+          transform: translateY(6px);
           transition:
             opacity 0.2s var(--ease-out),
             transform 0.2s var(--ease-out),
-            color 0.25s var(--ease-out),
-            border-color 0.25s var(--ease-out);
-        }
-
-        .header-nav .nav-link::after {
-          display: none;
+            color 0.25s var(--ease-out);
         }
 
         .header-nav .nav-link[aria-expanded="true"] {
           color: var(--accent);
           font-weight: 600;
-          border-bottom-color: var(--accent);
         }
 
         .header-nav .nav-link:hover {
-          opacity: 0.65;
+          color: var(--hover);
+          font-weight: 600;
         }
 
         .header-nav.open .nav-link {
           opacity: 1;
-          transform: translateX(0);
+          transform: translateY(0);
           transition:
-            opacity 0.45s var(--ease-out),
-            transform 0.45s var(--ease-out),
-            color 0.25s var(--ease-out),
-            border-color 0.25s var(--ease-out);
+            opacity 0.4s var(--ease-out),
+            transform 0.4s var(--ease-out),
+            color 0.25s var(--ease-out);
         }
 
         .header-nav.open .nav-link:nth-child(1) {
-          transition-delay: 0.08s;
+          transition-delay: 0.1s;
         }
         .header-nav.open .nav-link:nth-child(2) {
-          transition-delay: 0.12s;
+          transition-delay: 0.14s;
         }
         .header-nav.open .nav-link:nth-child(3) {
-          transition-delay: 0.16s;
+          transition-delay: 0.18s;
         }
         .header-nav.open .nav-link:nth-child(4) {
-          transition-delay: 0.2s;
-        }
-        .header-nav.open .nav-link:nth-child(5) {
-          transition-delay: 0.24s;
+          transition-delay: 0.22s;
         }
 
+        /* Full, uncropped photo matching desktop view */
+        .nav-photo {
+          display: block;
+          width: 100%;
+          flex-shrink: 0;
+          background-color: #e6e6e6;
+          opacity: 0;
+          transform: translateY(10px);
+          transition:
+            opacity 0.25s var(--ease-out),
+            transform 0.25s var(--ease-out);
+        }
+
+        .header-nav.open .nav-photo {
+          opacity: 1;
+          transform: translateY(0);
+          transition:
+            opacity 0.5s var(--ease-out) 0.18s,
+            transform 0.5s var(--ease-out) 0.18s;
+        }
+
+        .nav-photo img {
+          display: block;
+          width: 100%;
+          height: auto;
+          -webkit-user-drag: none;
+          user-select: none;
+        }
+
+        /* Footer at bottom: clean single-line social links & copyright */
         .nav-footer {
           display: flex;
           flex-direction: column;
-          align-items: flex-start;
-          gap: 14px;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
           width: 100%;
-          padding-top: 20px;
+          margin-top: auto;
+          padding-top: 18px;
           border-top: 1px solid var(--hairline);
+          text-align: center;
           opacity: 0;
           transform: translateY(10px);
           transition:
@@ -812,24 +892,26 @@
           opacity: 1;
           transform: translateY(0);
           transition:
-            opacity 0.45s var(--ease-out) 0.28s,
-            transform 0.45s var(--ease-out) 0.28s;
+            opacity 0.45s var(--ease-out) 0.26s,
+            transform 0.45s var(--ease-out) 0.26s;
         }
 
         .nav-social {
           display: flex;
-          flex-wrap: wrap;
+          flex-wrap: nowrap;
           align-items: center;
-          gap: 10px clamp(8px, 2.8vw, 18px);
+          justify-content: center;
+          gap: clamp(12px, 4vw, 20px);
+          width: 100%;
         }
 
         .nav-social-link {
           font-family:
             "Avenir Next", "Avenir", "Helvetica Neue", Helvetica, Arial,
             sans-serif;
-          font-size: clamp(0.55rem, 2.4vw, 0.7rem);
+          font-size: clamp(0.54rem, 2.1vw, 0.62rem);
           font-weight: 500;
-          letter-spacing: clamp(0.5px, 0.22vw, 1.4px);
+          letter-spacing: clamp(0.6px, 0.2vw, 1.2px);
           text-transform: uppercase;
           white-space: nowrap;
           color: var(--ink);
@@ -848,11 +930,12 @@
         }
 
         .nav-copyright {
-          font-size: 0.72rem;
+          font-size: clamp(0.58rem, 2.2vw, 0.66rem);
           font-weight: 400;
-          letter-spacing: 0.6px;
+          letter-spacing: 0.3px;
           color: var(--ink);
-          opacity: 0.75;
+          opacity: 0.72;
+          white-space: nowrap;
         }
 
         .content-column {
@@ -901,6 +984,22 @@
         }
       }
 
+      /* iPads / wider burger views: social links + copyright on one balanced row */
+      @media (min-width: 640px) and (max-width: 900px) {
+        .nav-footer {
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+          gap: 16px;
+          text-align: left;
+        }
+
+        .nav-social {
+          width: auto;
+          justify-content: flex-start;
+        }
+      }
+
       @media (max-width: 480px) {
         .shows-list li {
           gap: 12px;
@@ -940,6 +1039,19 @@
           animation-duration: 0.01ms !important;
           animation-iteration-count: 1 !important;
           transition-duration: 0.01ms !important;
+        }
+
+        .audio-btn.is-playing .audio-eq-bar:nth-child(1) {
+          transform: scaleY(0.55);
+        }
+        .audio-btn.is-playing .audio-eq-bar:nth-child(2) {
+          transform: scaleY(0.95);
+        }
+        .audio-btn.is-playing .audio-eq-bar:nth-child(3) {
+          transform: scaleY(0.7);
+        }
+        .audio-btn.is-playing .audio-eq-bar:nth-child(4) {
+          transform: scaleY(0.45);
         }
       }
     </style>
@@ -1114,13 +1226,6 @@
             >Bandcamp</a
           >
           <a
-            href="https://www.instagram.com/nour.harkati"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="shows-action-link"
-            >Instagram</a
-          >
-          <a
             href="https://www.youtube.com/nourharkati"
             target="_blank"
             rel="noopener noreferrer"
@@ -1145,45 +1250,37 @@
 
           <div class="header-controls">
             <nav class="header-nav" id="primaryNav" aria-label="Primary">
-              <a
-                href="https://nourharkati.net/"
-                class="brand nav-brand"
-                aria-label="Nour Harkati — Home"
-                dir="rtl"
-                lang="ar"
-                >ﻧﻮر ﺣﺮﻛﺎﺗﻲ</a
-              >
+              <div class="nav-header">
+                <a
+                  href="https://nourharkati.net/"
+                  class="brand nav-brand"
+                  aria-label="Nour Harkati — Home"
+                  dir="rtl"
+                  lang="ar"
+                  >ﻧﻮر ﺣﺮﻛﺎﺗﻲ</a
+                >
+              </div>
 
               <div class="nav-links">
                 <button
                   type="button"
                   class="nav-link"
-                  id="aboutToggle"
-                  data-label="about"
+                  id="storyToggle"
+                  data-label="story"
                   aria-expanded="false"
-                  aria-controls="aboutModal"
+                  aria-controls="storyModal"
                 >
-                  about
+                  story
                 </button>
                 <button
                   type="button"
                   class="nav-link"
-                  id="newsToggle"
-                  data-label="news"
+                  id="updatesToggle"
+                  data-label="updates"
                   aria-expanded="false"
-                  aria-controls="newsModal"
+                  aria-controls="updatesModal"
                 >
-                  news
-                </button>
-                <button
-                  type="button"
-                  class="nav-link"
-                  id="mafhumToggle"
-                  data-label="mafhum"
-                  aria-expanded="false"
-                  aria-controls="mafhumModal"
-                >
-                  mafhum
+                  updates
                 </button>
                 <a
                   href="mailto:dgaar@atomicmusicgroup.com"
@@ -1201,6 +1298,10 @@
                 >
               </div>
 
+              <div class="nav-photo">
+                <img src="img/mobile-photo.png" alt="Nour Harkati" />
+              </div>
+
               <div class="nav-footer">
                 <div class="nav-social">
                   <a
@@ -1208,28 +1309,21 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     class="nav-social-link"
-                    >bandsintown</a
+                    >Bandsintown</a
                   >
                   <a
                     href="https://nourharkati.bandcamp.com/"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="nav-social-link"
-                    >bandcamp</a
-                  >
-                  <a
-                    href="https://www.instagram.com/nour.harkati"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="nav-social-link"
-                    >instagram</a
+                    >Bandcamp</a
                   >
                   <a
                     href="https://www.youtube.com/nourharkati"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="nav-social-link"
-                    >youtube</a
+                    >YouTube</a
                   >
                 </div>
                 <p class="nav-copyright">
@@ -1246,7 +1340,12 @@
               aria-pressed="false"
               aria-label="Play audio"
             >
-              <span class="audio-dot" aria-hidden="true"></span>
+              <span class="audio-eq" aria-hidden="true">
+                <span class="audio-eq-bar"></span>
+                <span class="audio-eq-bar"></span>
+                <span class="audio-eq-bar"></span>
+                <span class="audio-eq-bar"></span>
+              </span>
               <span class="audio-label">play</span>
             </button>
 
@@ -1264,26 +1363,26 @@
           </div>
         </header>
 
-        <!-- PHOTO CONTAINER (About & News panels open here) -->
-        <div class="media-block" id="aboutContainer">
+        <!-- PHOTO CONTAINER (Story & Updates panels open here) -->
+        <div class="media-block" id="storyContainer">
           <div class="photo-container">
             <img src="img/mobile-photo.png" alt="Nour Harkati" />
 
-            <!-- ABOUT PANEL -->
+            <!-- STORY PANEL -->
             <div
               class="in-container-panel"
-              id="aboutModal"
+              id="storyModal"
               role="region"
-              aria-labelledby="aboutTitle"
+              aria-labelledby="storyTitle"
               aria-hidden="true"
             >
               <div class="panel-header">
-                <h2 class="panel-title" id="aboutTitle">About</h2>
+                <h2 class="panel-title" id="storyTitle">story</h2>
                 <button
                   type="button"
                   class="panel-close"
-                  id="aboutClose"
-                  aria-label="Close About"
+                  id="storyClose"
+                  aria-label="Close Story"
                 >
                   <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
                     <path
@@ -1296,63 +1395,64 @@
               </div>
               <div class="panel-body">
                 <p>
-                  Born in Tunisia and based in New York, this musical,
-                  research-driven, and multi-instrumental practice creates sound
-                  for the spaces between worlds. Moving from the streets of the
-                  2011 Tunisian Revolution through artist residencies in Paris,
-                  the electronic underground of Berlin, and the dense pulse of
-                  New York, the work searches for the hidden threads connecting
-                  North African, Arabic, and Mediterranean roots with Western
+                  I am a musician, composer, and multi-instrumentalist, born in
+                  Tunis and based in New York, making sound for the spaces
+                  between worlds. My path, from the streets of the 2011 Tunisian
+                  Revolution through artist residencies in Paris, the electronic
+                  underground of Berlin, and the pulse of New York, has always
+                  been a search for the threads connecting my North African,
+                  Arabic, and Mediterranean roots with my Western life.
+                </p>
+                <p>
+                  Following my debut album, Helwess, followed by Sehi, and years
+                  of quiet study in New York, I returned with Moulena, bringing
+                  the earthy voice of the traditional guembri into conversation
+                  with urban electronic textures. That music carried me to
+                  stages like Celebrate Brooklyn, Lincoln Center, Public
+                  Records, National Geographic Museum, and KEXP. Yet during a
+                  residency at Brooklyn’s Pioneer Works, I felt the fast
+                  machinery of the industry crowding out the sacred core of the
+                  work. I chose to step off that relentless wheel, not to leave
+                  the stage behind, but to perform with intention and return
+                  music to its primal purpose, storytelling from lived
                   experience.
                 </p>
                 <p>
-                  Following the debut album Helwess and years of quiet, focused
-                  study in New York, the trajectory continued with Moulena. This
-                  body of work brings the deep, earthy voice of the traditional
-                  guembri into direct conversation with urban drums and
-                  electronic grit, a sound carried onto stages at Celebrate
-                  Brooklyn, Lincoln Center, and a KEXP session.
+                  For as long as I have explored electronic worlds and modern
+                  instruments, I have always been deeply sensitive to ancient
+                  acoustic instruments, holding a special place for them in my
+                  heart. Today, that sensitivity brings my focus back to the
+                  oud. Tracing its history, I weave its strings with my Western
+                  experience, layering textures, beats, and the quiet, often
+                  ignored sounds of nature into a cinematic world where ancient
+                  traditions meet a joyful, modern pulse.
                 </p>
-                <p>
-                  A residency at Brooklyn’s Pioneer Works marked a turning
-                  point. Sensing that the fast machinery of the music industry
-                  was crowding out the sacred core of the craft, the practice
-                  stepped back from endless touring to treat sound first and
-                  foremost as artistic research.
-                </p>
-                <p>
-                  Today, the inquiry centers on the oud. Tracing its history and
-                  quarter-tone DNA, acoustic strings, Western symphonic shapes,
-                  modular synthesis, and visual art are woven into a lush,
-                  cinematic sound. Within this framework, ancient traditions
-                  meet a restless, joyful pulse, inviting listeners into a space
-                  that feels both deeply familiar and entirely uncharted.
-                </p>
-                <p>
-                  Academic and artistic sanctuaries serve as more than career
-                  milestones; they are essential laboratories. They offer the
-                  stillness and focus needed to treat sound as a living archive,
-                  creating honest, deeply human work meant for intimate spaces
-                  where the soul of the music remains untouched.
-                </p>
+                <!-- <p>
+                  Stepping back from lyrics in a world where words have lost
+                  much of their value and purpose, I let the music speak on its
+                  own. For me, academic and artistic sanctuaries are vital
+                  laboratories, offering the stillness needed to treat sound as
+                  a living archive and to create honest, human work meant for
+                  intimate spaces.
+                </p> -->
               </div>
             </div>
 
-            <!-- NEWS PANEL -->
+            <!-- UPDATES PANEL -->
             <div
               class="in-container-panel"
-              id="newsModal"
+              id="updatesModal"
               role="region"
-              aria-labelledby="newsTitle"
+              aria-labelledby="updatesTitle"
               aria-hidden="true"
             >
               <div class="panel-header">
-                <h2 class="panel-title" id="newsTitle">News</h2>
+                <h2 class="panel-title" id="updatesTitle">updates</h2>
                 <button
                   type="button"
                   class="panel-close"
-                  id="newsClose"
-                  aria-label="Close News"
+                  id="updatesClose"
+                  aria-label="Close Updates"
                 >
                   <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
                     <path
@@ -1365,116 +1465,62 @@
               </div>
               <div class="panel-body">
                 <p>
-                  While widely recognized through vocal-driven releases like
-                  Helwess, Sehi, and Moulena, a vital current of this musical
-                  lineage has always belonged to instrumental sound. For years,
-                  the oud lived quietly in the shadow of the imagination,
-                  waiting for its own chapter.
+                  For years, you have known me primarily through my voice, in
+                  Helwess, Sehi, and Moulena. Yet for all my love of modern
+                  instruments and electronic worlds, my deepest sensitivity has
+                  always belonged to ancient acoustic strings. Beneath those
+                  vocal songs, the oud was waiting patiently in the wings.
+                  During my January 2026 residency at Pioneer Works, freed from
+                  the rush of touring and industry expectations, I saw how
+                  chasing stage-ready forms and constant visibility had begun to
+                  narrow the quiet spirit that first drew me to sound.
                 </p>
                 <p>
-                  Over the past decade, the momentum of international touring
-                  and industry metrics gradually steered the output toward
-                  vocal-centric, stage-ready forms. That trajectory shifted
-                  during a January 2026 residency at Pioneer Works. Given the
-                  unhurried space to experiment free from market pressures, it
-                  became clear that those cycles had begun to narrow the
-                  spiritual urgency that first inspired the work.
+                  We live inside a culture of endless scrolling and passive
+                  streaming, an engineered distraction that hollows out our
+                  attention while promising connection. We consume endlessly,
+                  yet rarely learn, grow, or truly remember what passes through
+                  our eyes and ears. Art cannot survive as background noise, and
+                  the mind cannot thrive on digital applause. In a time when
+                  language itself has lost so much of its honesty, I am stepping
+                  back slightly from words, leaving an open space for your own
+                  imagination.
                 </p>
+                <!-- <p>
+                  Turning forty is my return to art as a sanctuary. Though I
+                  love the classical guitar and the guembri, it is the oud that
+                  holds my entire story, bridging my Mediterranean, Arabic,
+                  North African, and Muslim roots, and naturally guiding me
+                  toward scoring for indie film.
+                </p> -->
                 <p>
-                  Instrumental music leaves space for the listener to feel and
-                  imagine freely, without words dictating what to think or
-                  believe in a time when language has lost so much of its
-                  honesty. While the classical guitar and the guembri remain
-                  essential voices, the true center of gravity belongs to the
-                  oud. It bridges every facet of a complex cultural
-                  landscape, connecting Mediterranean, Arabic, North African, and
-                  Muslim roots, and its natural storytelling has quietly sparked
-                  a new direction in scoring for film.
-                </p>
-                <p>
-                  Reaching a forty year milestone marks a deliberate return to
-                  art as a sanctuary. Stepping away from industry expectations
-                  and the boundaries of language, this next chapter is dedicated
-                  mostly to instrumental music, bringing the oud to the
-                  forefront to chart new sonic territory.
+                  In this next chapter, I am stepping back from the noise of the
+                  algorithms to choose patient creation and real human presence.
+                  My social pages will remain open for occasional dispatches,
+                  but I invite you to join my newsletter, a quieter room to
+                  gather around new music, honest reflection, and the things
+                  that actually stay with us.
                 </p>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- ALBUM CONTAINER (Mafhum panel opens here) -->
-        <div class="media-block" id="mafhumContainer">
+        <!-- ALBUM CONTAINER -->
+        <div class="media-block" id="albumContainer">
           <div class="album-container">
-            <button
-              type="button"
-              class="media-trigger"
-              id="albumToggle"
-              aria-expanded="false"
-              aria-controls="mafhumModal"
-              aria-label="Open Mafhum project notes"
-            >
-              <img src="img/nourharkati-album.png" alt="Mafhum album artwork" />
-            </button>
-
-            <!-- MAFHUM PANEL -->
-            <div
-              class="in-container-panel"
-              id="mafhumModal"
-              role="region"
-              aria-labelledby="mafhumTitle"
-              aria-hidden="true"
-            >
-              <div class="panel-header">
-                <h2 class="panel-title" id="mafhumTitle">Mafhum</h2>
-                <button
-                  type="button"
-                  class="panel-close"
-                  id="mafhumClose"
-                  aria-label="Close Mafhum"
-                >
-                  <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                    <path
-                      d="M1 1L13 13M13 1L1 13"
-                      stroke="currentColor"
-                      stroke-width="1.4"
-                    />
-                  </svg>
-                </button>
-              </div>
-              <div class="panel-body">
-                <p>
-                  In Arabic, Mafhum translates to "meaning," or more intimately,
-                  "that which is understood." Emerging at a creative crossroads,
-                  Mafhum is a deep dive into essence. After stepping away from
-                  the noise, metrics, and endless cycle of the music industry,
-                  this project serves as a reset button—a way to strip away
-                  distractions, treat music as a sacred art form, and build a
-                  bridge in sound between past, present, and future iterations
-                  of the work.
-                </p>
-                <p>
-                  With the oud acting as an ancient, sculptural anchor, the
-                  music weaves abstract vocal fragments, rich organic textures,
-                  and a deeply ambient approach into mysterious, slow-evolving
-                  landscapes. Mafhum is intentionally embryonic, a delicate seed
-                  that requires the unhurried sanctuary of an artistic residency
-                  to properly grow. Through acoustic experimentation and lively
-                  exchange with fellow composers and artists, the inquiry aims
-                  to craft an intimate listening experience that uncovers
-                  something honest and unadorned in sound, creating work with
-                  lasting depth rather than another product for the shelf.
-                </p>
-                <a
-                  href="https://nourharkati.bandcamp.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="panel-link"
-                  >coming soon</a
-                >
-              </div>
-            </div>
+            <img
+              src="img/nourharkati-album.png"
+              alt="Nour Harkati album artwork"
+            />
           </div>
+          <a
+            href="https://nourharkati.bandcamp.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="album-caption"
+            >coming soon</a
+          >
         </div>
       </main>
 
@@ -1539,35 +1585,21 @@
         let openTimer = null;
         let pointerDownPos = null;
 
-        const aboutContainer = document.getElementById("aboutContainer");
-        const mafhumContainer = document.getElementById("mafhumContainer");
+        const storyContainer = document.getElementById("storyContainer");
 
         const panels = [
           {
-            panel: document.getElementById("aboutModal"),
-            triggers: [document.getElementById("aboutToggle")],
-            container: aboutContainer,
-            closeBtn: document.getElementById("aboutClose"),
-            closeOnXOnly: false,
+            panel: document.getElementById("storyModal"),
+            trigger: document.getElementById("storyToggle"),
+            container: storyContainer,
+            closeBtn: document.getElementById("storyClose"),
             lastTrigger: null,
           },
           {
-            panel: document.getElementById("newsModal"),
-            triggers: [document.getElementById("newsToggle")],
-            container: aboutContainer,
-            closeBtn: document.getElementById("newsClose"),
-            closeOnXOnly: false,
-            lastTrigger: null,
-          },
-          {
-            panel: document.getElementById("mafhumModal"),
-            triggers: [
-              document.getElementById("mafhumToggle"),
-              document.getElementById("albumToggle"),
-            ],
-            container: mafhumContainer,
-            closeBtn: document.getElementById("mafhumClose"),
-            closeOnXOnly: true,
+            panel: document.getElementById("updatesModal"),
+            trigger: document.getElementById("updatesToggle"),
+            container: storyContainer,
+            closeBtn: document.getElementById("updatesClose"),
             lastTrigger: null,
           },
         ];
@@ -1575,9 +1607,7 @@
         function closeEntry(entry, restoreFocus = false) {
           entry.panel.classList.remove("active");
           entry.panel.setAttribute("aria-hidden", "true");
-          entry.triggers.forEach((btn) =>
-            btn.setAttribute("aria-expanded", "false"),
-          );
+          entry.trigger.setAttribute("aria-expanded", "false");
 
           if (restoreFocus && entry.lastTrigger) {
             const hiddenMobileNav =
@@ -1590,13 +1620,9 @@
           }
         }
 
-        function deactivateAll(
-          restoreFocus = false,
-          includePersistent = false,
-        ) {
+        function deactivateAll(restoreFocus = false) {
           clearTimeout(openTimer);
           panels.forEach((entry) => {
-            if (!includePersistent && entry.closeOnXOnly) return;
             if (entry.panel.classList.contains("active")) {
               closeEntry(entry, restoreFocus);
             }
@@ -1609,34 +1635,19 @@
         }
 
         function openEntry(entry, triggerEl) {
-          const alreadyOpen = entry.panel.classList.contains("active");
-
-          if (alreadyOpen) {
-            if (entry.closeOnXOnly) {
-              if (entry.container && !isMostlyVisible(entry.container)) {
-                entry.container.scrollIntoView({
-                  behavior: "smooth",
-                  block: "start",
-                });
-              }
-              return;
-            }
-            if (triggerEl === entry.triggers[0]) {
-              closeEntry(entry, false);
-              return;
-            }
+          if (entry.panel.classList.contains("active")) {
+            closeEntry(entry, false);
+            return;
           }
 
-          deactivateAll(false, false);
-          entry.lastTrigger = triggerEl || entry.triggers[0];
+          deactivateAll(false);
+          entry.lastTrigger = triggerEl || entry.trigger;
 
           const activate = () => {
             entry.panel.scrollTop = 0;
             entry.panel.classList.add("active");
             entry.panel.setAttribute("aria-hidden", "false");
-            entry.triggers.forEach((btn) =>
-              btn.setAttribute("aria-expanded", "true"),
-            );
+            entry.trigger.setAttribute("aria-expanded", "true");
           };
 
           if (entry.container && !isMostlyVisible(entry.container)) {
@@ -1651,12 +1662,10 @@
         }
 
         panels.forEach((entry) => {
-          entry.triggers.forEach((trigger) => {
-            trigger.addEventListener("click", (e) => {
-              e.preventDefault();
-              setMobileMenu(false);
-              openEntry(entry, trigger);
-            });
+          entry.trigger.addEventListener("click", (e) => {
+            e.preventDefault();
+            setMobileMenu(false);
+            openEntry(entry, entry.trigger);
           });
 
           entry.closeBtn.addEventListener("click", (e) => {
@@ -1671,11 +1680,10 @@
         });
 
         document.addEventListener("click", (e) => {
-          const hasDismissible = panels.some(
-            (entry) =>
-              !entry.closeOnXOnly && entry.panel.classList.contains("active"),
+          const hasOpen = panels.some((entry) =>
+            entry.panel.classList.contains("active"),
           );
-          if (!hasDismissible) return;
+          if (!hasOpen) return;
 
           const moved =
             pointerDownPos &&
@@ -1696,7 +1704,7 @@
 
           if (e.target.closest("a, button, .in-container-panel")) return;
 
-          deactivateAll(false, false);
+          deactivateAll(false);
         });
 
         document.addEventListener("keydown", (e) => {
@@ -1706,12 +1714,11 @@
               burgerBtn.focus({ preventScroll: true });
               return;
             }
-            const hasDismissible = panels.some(
-              (entry) =>
-                !entry.closeOnXOnly && entry.panel.classList.contains("active"),
+            const hasOpen = panels.some((entry) =>
+              entry.panel.classList.contains("active"),
             );
-            if (hasDismissible) {
-              deactivateAll(true, false);
+            if (hasOpen) {
+              deactivateAll(true);
             }
           }
         });

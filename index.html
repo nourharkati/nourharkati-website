@@ -50,19 +50,26 @@
         overflow: hidden;
       }
 
-      a {
+      a,
+      button {
         color: inherit;
         text-decoration: none;
+        font-family: inherit;
+        border: none;
+        background: none;
+        cursor: pointer;
         transition:
           color 0.2s var(--ease-out),
           opacity 0.2s var(--ease-out);
       }
 
-      a:hover {
+      a:hover,
+      button:hover {
         opacity: 0.78;
       }
 
-      a:focus-visible {
+      a:focus-visible,
+      button:focus-visible {
         outline: 1.5px solid var(--ink);
         outline-offset: 4px;
       }
@@ -87,14 +94,14 @@
         pointer-events: none;
         background: linear-gradient(
           to bottom,
-          rgba(0, 0, 0, 0.42) 0%,
-          rgba(0, 0, 0, 0) 24%,
-          rgba(0, 0, 0, 0) 76%,
-          rgba(0, 0, 0, 0.45) 100%
+          rgba(0, 0, 0, 0.5) 0%,
+          rgba(0, 0, 0, 0.15) 30%,
+          rgba(0, 0, 0, 0.15) 70%,
+          rgba(0, 0, 0, 0.6) 100%
         );
       }
 
-      /* ===== HEADER (LOGO) ===== */
+      /* ===== HEADER ===== */
       .site--header {
         position: fixed;
         top: 0;
@@ -102,6 +109,9 @@
         right: 0;
         z-index: 10;
         padding: clamp(20px, 2.5vw, 32px) clamp(20px, 3vw, 44px);
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
       }
 
       .site--header--logo {
@@ -113,6 +123,148 @@
         font-family: "Mawzoon", "Avenir Next", sans-serif;
         color: var(--ink);
         text-shadow: 0 1px 14px rgba(0, 0, 0, 0.45);
+      }
+
+      .shows-toggle-btn {
+        font-size: 0.85rem;
+        font-weight: 400;
+        letter-spacing: 0.08em;
+        text-transform: lowercase;
+        color: var(--ink);
+        text-shadow: 0 1px 14px rgba(0, 0, 0, 0.45);
+        padding: 4px 0;
+      }
+
+      /* ===== MAIN CONTENT AREA ===== */
+      .site--main {
+        position: relative;
+        z-index: 5;
+        width: 100%;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 100px 20px 80px;
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+
+      .site--main::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* ===== SHOWS CONTAINER (TRANSPARENT & LEGIBLE) ===== */
+      .shows-container {
+        width: 100%;
+        max-width: 640px;
+        background: rgba(0, 0, 0, 0.15);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        border-radius: 4px;
+        padding: 2rem;
+        position: relative;
+
+        /* Hidden state */
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(20px);
+        transition:
+          opacity 0.4s var(--ease-out),
+          transform 0.4s var(--ease-out),
+          visibility 0s linear 0.4s;
+      }
+
+      .shows-container.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+        transition:
+          opacity 0.4s var(--ease-out),
+          transform 0.4s var(--ease-out),
+          visibility 0s;
+      }
+
+      .shows-close-btn {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        font-size: 1.5rem;
+        line-height: 1;
+        color: rgba(255, 255, 255, 0.6);
+        padding: 4px;
+        transition: color 0.2s var(--ease-out);
+      }
+
+      .shows-close-btn:hover {
+        color: #ffffff;
+        opacity: 1;
+      }
+
+      .shows-heading {
+        font-size: 0.65rem;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 0.75rem;
+        margin-top: 1.5rem;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+      }
+
+      .shows-heading:first-child {
+        margin-top: 0;
+      }
+
+      .shows-list {
+        list-style: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+      }
+
+      .shows-list li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        align-items: baseline;
+        gap: 1rem;
+        padding: 0.65rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        font-size: 0.85rem;
+        line-height: 1.45;
+        color: #ffffff;
+        font-weight: 500; /* Medium thick text */
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+      }
+
+      .shows-upcoming li {
+        color: #ffffff;
+        font-weight: 600;
+      }
+
+      .shows-recent li {
+        color: rgba(255, 255, 255, 0.85);
+        font-weight: 400;
+      }
+
+      .show-date {
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.78rem;
+        opacity: 0.85;
+      }
+
+      .ticket-link {
+        font-size: 0.65rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #ffffff;
+        white-space: nowrap;
+      }
+
+      .ticket-link:hover {
+        opacity: 0.7;
       }
 
       /* ===== FOOTER ===== */
@@ -139,7 +291,7 @@
       }
 
       .footer-links a {
-        font-weight: 400; /* Kept at 400 to prevent width-shifting on hover */
+        font-weight: 400;
         letter-spacing: 1.1px;
         text-transform: uppercase;
         color: var(--footer-ink);
@@ -148,15 +300,64 @@
 
       .footer-links a:hover {
         color: #ffffff;
-        opacity: 0.85; /* Smooth visual feedback without layout shift */
+        opacity: 0.85;
       }
 
       /* ===== MOBILE TWEAKS ===== */
       @media (max-width: 600px) {
+        .site--header {
+          padding: 20px;
+        }
+
+        .site--main {
+          padding-top: 80px;
+          padding-bottom: 100px;
+          justify-content: flex-start;
+        }
+
+        .shows-container {
+          padding: 1.5rem 1rem;
+          background: rgba(
+            0,
+            0,
+            0,
+            0.25
+          ); /* Slightly darker on mobile for readability */
+        }
+
+        .shows-list li {
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 0.2rem 0.75rem;
+          font-size: 0.82rem;
+        }
+
+        .show-venue-name {
+          display: block;
+        }
+
+        .show-sep {
+          display: none;
+        }
+
+        .show-location {
+          display: block;
+          font-size: 0.72rem;
+          opacity: 0.7;
+        }
+
+        .ticket-link {
+          grid-column: 1 / -1;
+          justify-self: start;
+          margin-top: 0.25rem;
+        }
+
         .site--footer {
           flex-direction: column-reverse;
           align-items: flex-start;
           gap: 8px;
+          bottom: 16px;
+          left: 20px;
+          right: 20px;
         }
       }
     </style>
@@ -176,11 +377,180 @@
     <!-- HEADER -->
     <header class="site--header">
       <h1 class="site--header--logo">
-        <a href="https://nourharkati.net/" dir="rtl" lang="ar" aria-label="Nour Harkati — Home"
+        <a
+          href="https://nourharkati.net/"
+          dir="rtl"
+          lang="ar"
+          aria-label="Nour Harkati — Home"
           >ﻧﻮر ﺣﺮﻛﺎﺗﻲ</a
         >
       </h1>
+      <button
+        class="shows-toggle-btn"
+        id="showsToggle"
+        aria-expanded="false"
+        aria-controls="showsContainer"
+      >
+        shows
+      </button>
     </header>
+
+    <!-- MAIN CONTENT (SHOWS) -->
+    <main class="site--main">
+      <div class="shows-container" id="showsContainer">
+        <button
+          class="shows-close-btn"
+          id="showsClose"
+          aria-label="Close shows list"
+        >
+          ×
+        </button>
+
+        <h2 class="shows-heading">Upcoming Shows</h2>
+        <ul class="shows-list shows-upcoming">
+          <li>
+            <span class="show-venue">Lincoln Center</span>
+            <span class="show-date">Feb 4, 2027</span>
+            <a
+              href="https://lincolncenter.org/series/lincoln-center-presents/nour-harkati-1-506"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="ticket-link"
+              >Tickets</a
+            >
+          </li>
+          <li>
+            <span class="show-venue">Brooklyn Museum</span>
+            <span class="show-date">Apr 3, 2027</span>
+            <a
+              href="https://www.bandsintown.com/a/1490660"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="ticket-link"
+              >Soon</a
+            >
+          </li>
+        </ul>
+
+        <h2 class="shows-heading">Recent Shows</h2>
+        <ul class="shows-list shows-recent">
+          <li>
+            <span class="show-venue"
+              ><span class="show-venue-name"
+                >Lotus World Music &amp; Arts Festival</span
+              ><span class="show-sep" aria-hidden="true">, </span
+              ><span class="show-location">Bloomington, IN</span></span
+            >
+            <span class="show-date">Oct 2, 2026</span>
+          </li>
+          <li>
+            <span class="show-venue"
+              ><span class="show-venue-name">Montana Folk Festival</span
+              ><span class="show-sep" aria-hidden="true">, </span
+              ><span class="show-location">Butte, MT</span></span
+            >
+            <span class="show-date">Jul 10, 2026</span>
+          </li>
+          <li>
+            <span class="show-venue"
+              ><span class="show-venue-name"
+                >National Geographic Museum of Exploration</span
+              ><span class="show-sep" aria-hidden="true">, </span
+              ><span class="show-location">Washington, DC</span></span
+            >
+            <span class="show-date">Jun 27, 2026</span>
+          </li>
+          <li>
+            <span class="show-venue"
+              ><span class="show-venue-name">Opus 40</span
+              ><span class="show-sep" aria-hidden="true">, </span
+              ><span class="show-location">Saugerties, NY</span></span
+            >
+            <span class="show-date">Jun 20, 2026</span>
+          </li>
+          <li>
+            <span class="show-venue"
+              ><span class="show-venue-name">West Kortright Centre</span
+              ><span class="show-sep" aria-hidden="true">, </span
+              ><span class="show-location">East Meredith, NY</span></span
+            >
+            <span class="show-date">May 29, 2026</span>
+          </li>
+          <li>
+            <span class="show-venue"
+              ><span class="show-venue-name">The Cedar Cultural Center</span
+              ><span class="show-sep" aria-hidden="true">, </span
+              ><span class="show-location">Minneapolis, MN</span></span
+            >
+            <span class="show-date">Mar 28, 2026</span>
+          </li>
+          <li>
+            <span class="show-venue"
+              ><span class="show-venue-name">Global Fest</span
+              ><span class="show-sep" aria-hidden="true">, </span
+              ><span class="show-location">New York, NY</span></span
+            >
+            <span class="show-date">Jan 11, 2026</span>
+          </li>
+          <li>
+            <span class="show-venue"
+              ><span class="show-venue-name">Permanent Records Roadhouse</span
+              ><span class="show-sep" aria-hidden="true">, </span
+              ><span class="show-location">Los Angeles, CA</span></span
+            >
+            <span class="show-date">Nov 23, 2025</span>
+          </li>
+          <li>
+            <span class="show-venue"
+              ><span class="show-venue-name">The 4 Star Theater</span
+              ><span class="show-sep" aria-hidden="true">, </span
+              ><span class="show-location">San Francisco, CA</span></span
+            >
+            <span class="show-date">Nov 21, 2025</span>
+          </li>
+          <li>
+            <span class="show-venue"
+              ><span class="show-venue-name">KEXP Live Performance</span
+              ><span class="show-sep" aria-hidden="true">, </span
+              ><span class="show-location">Seattle, WA</span></span
+            >
+            <span class="show-date">Nov 12, 2025</span>
+          </li>
+          <li>
+            <span class="show-venue"
+              ><span class="show-venue-name">Celebrate Brooklyn by BRIC</span
+              ><span class="show-sep" aria-hidden="true">, </span
+              ><span class="show-location">Brooklyn, NY</span></span
+            >
+            <span class="show-date">Jun 20, 2025</span>
+          </li>
+          <li>
+            <span class="show-venue"
+              ><span class="show-venue-name">Brooklyn Academy of Music</span
+              ><span class="show-sep" aria-hidden="true">, </span
+              ><span class="show-location">Brooklyn, NY</span></span
+            >
+            <span class="show-date">May 4, 2025</span>
+          </li>
+          <li>
+            <span class="show-venue"
+              ><span class="show-venue-name">Pioneer Works</span
+              ><span class="show-sep" aria-hidden="true">, </span
+              ><span class="show-location">Brooklyn, NY</span></span
+            >
+            <span class="show-date">Apr 13, 2025</span>
+          </li>
+          <li>
+            <span class="show-venue"
+              ><span class="show-venue-name">Public Records</span
+              ><span class="show-sep" aria-hidden="true">, </span
+              ><span class="show-location">Brooklyn, NY</span></span
+            >
+            <span class="show-date">Dec 11, 2024</span>
+          </li>
+        </ul>
+      </div>
+    </main>
 
     <!-- FOOTER -->
     <footer class="site--footer">
@@ -220,6 +590,35 @@
       document.getElementById("year").textContent = String(
         new Date().getFullYear(),
       );
+
+      // Toggle Shows Logic
+      const showsToggle = document.getElementById("showsToggle");
+      const showsContainer = document.getElementById("showsContainer");
+      const showsClose = document.getElementById("showsClose");
+
+      function toggleShows() {
+        const isOpen = showsContainer.classList.contains("is-open");
+        if (isOpen) {
+          showsContainer.classList.remove("is-open");
+          showsToggle.setAttribute("aria-expanded", "false");
+        } else {
+          showsContainer.classList.add("is-open");
+          showsToggle.setAttribute("aria-expanded", "true");
+        }
+      }
+
+      showsToggle.addEventListener("click", toggleShows);
+      showsClose.addEventListener("click", toggleShows);
+
+      // Close on Escape key
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.key === "Escape" &&
+          showsContainer.classList.contains("is-open")
+        ) {
+          toggleShows();
+        }
+      });
     </script>
   </body>
 </html>

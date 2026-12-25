@@ -4,11 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <!-- SECURITY HEADERS -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none';"
+    />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta
+      name="permissions-policy"
+      content="geolocation=(), microphone=(), camera=(), payment=()"
+    />
+
     <title>Nour Harkati</title>
     <meta
       name="description"
       content="Nour Harkati — musician, composer, and multi-instrumentalist."
     />
+
+    <!-- FAVICON -->
+    <link rel="icon" type="image/png" href="icon.png" />
+    <link rel="apple-touch-icon" href="icon.png" />
 
     <style>
       /* ===== FONTS ===== */
@@ -39,7 +55,7 @@
       html,
       body {
         width: 100%;
-        min-height: 100%;
+        height: 100%;
         background-color: var(--bg);
         color: var(--ink);
         font-family:
@@ -48,6 +64,16 @@
         font-weight: 400;
         -webkit-font-smoothing: antialiased;
         overflow: hidden;
+      }
+
+      /* ===== TEXT SELECTION ===== */
+      ::selection {
+        background-color: #f1f1f1;
+        color: #323232;
+      }
+      ::-moz-selection {
+        background-color: #f1f1f1;
+        color: #323232;
       }
 
       a,
@@ -74,17 +100,43 @@
         outline-offset: 4px;
       }
 
-      /* ===== BACKGROUND ===== */
-      .bg-img {
+      /* ===== SCROLLING BACKGROUND GALLERY ===== */
+      .bg-gallery {
         position: fixed;
         inset: 0;
         width: 100%;
         height: 100%;
-        object-fit: cover;
-        object-position: center 30%;
+        overflow-y: scroll;
+        scroll-snap-type: y mandatory;
+        scroll-behavior: smooth;
+        overscroll-behavior-y: none;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
         z-index: 0;
+        background-color: var(--bg);
+      }
+
+      .bg-gallery::-webkit-scrollbar {
+        display: none;
+      }
+
+      .bg-slide {
+        width: 100%;
+        height: 100vh;
+        scroll-snap-align: start;
+        position: relative;
+      }
+
+      .bg-slide picture,
+      .bg-slide img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
         pointer-events: none;
         user-select: none;
+        -webkit-user-drag: none;
       }
 
       .bg-scrim {
@@ -101,7 +153,7 @@
         );
       }
 
-      /* ===== HEADER ===== */
+      /* ===== HEADER (TOP-LEFT LOGO + TOP-RIGHT MENU) ===== */
       .site--header {
         position: fixed;
         top: 0;
@@ -125,162 +177,200 @@
         text-shadow: 0 1px 14px rgba(0, 0, 0, 0.45);
       }
 
-      .shows-toggle-btn {
-        font-size: 0.85rem;
+      /* ===== MENU (TOP-RIGHT) ===== */
+      .menu {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-end;
+      }
+
+      .menu-item {
+        font-size: 0.82rem;
         font-weight: 400;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.06em;
         text-transform: lowercase;
         color: var(--ink);
         text-shadow: 0 1px 14px rgba(0, 0, 0, 0.45);
         padding: 4px 0;
-      }
-
-      /* ===== MAIN CONTENT AREA ===== */
-      .site--main {
         position: relative;
-        z-index: 5;
-        width: 100%;
-        height: 100dvh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 100px 20px 80px;
-        overflow-y: auto;
-        scrollbar-width: none;
+        transition: opacity 0.2s var(--ease-out);
       }
 
-      .site--main::-webkit-scrollbar {
-        display: none;
+      .menu-item:hover {
+        opacity: 0.78;
       }
 
-      /* ===== SHOWS CONTAINER (TRANSPARENT & LEGIBLE) ===== */
-      .shows-container {
-        width: 100%;
-        max-width: 640px;
-        background: rgba(0, 0, 0, 0.15);
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
-        border-radius: 4px;
-        padding: 2rem;
-        position: relative;
+      .menu-item.is-active {
+        opacity: 0.6;
+      }
 
-        /* Hidden state */
+      .menu-item.is-active::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.4);
+      }
+
+      /* ===== DROPDOWN AREA (LEFT — dedicated zone, never overlaps menu) ===== */
+      .dropdown-area {
+        position: fixed;
+        top: clamp(100px, 13vh, 136px);
+        bottom: clamp(70px, 8vh, 100px);
+        left: clamp(20px, 3vw, 44px);
+        width: min(420px, calc(100vw - 40px));
+        z-index: 50;
+        pointer-events: none;
+      }
+
+      .dropdown-content {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        max-height: 100%;
         opacity: 0;
         visibility: hidden;
-        pointer-events: none;
-        transform: translateY(20px);
+        transform: translateY(12px);
         transition:
-          opacity 0.4s var(--ease-out),
-          transform 0.4s var(--ease-out),
-          visibility 0s linear 0.4s;
+          opacity 0.45s var(--ease-out),
+          transform 0.45s var(--ease-out),
+          visibility 0s linear 0.45s;
+        pointer-events: none;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+        padding-right: 8px;
       }
 
-      .shows-container.is-open {
+      /* Shows sits higher up and gets full vertical room to grow & scroll */
+      #dropdown-shows {
+        top: 0;
+        bottom: auto;
+      }
+
+      .dropdown-content::-webkit-scrollbar {
+        width: 4px;
+      }
+      .dropdown-content::-webkit-scrollbar-thumb {
+        background-color: rgba(255, 255, 255, 0.3);
+        border-radius: 2px;
+      }
+
+      .dropdown-content.is-open {
         opacity: 1;
         visibility: visible;
-        pointer-events: auto;
         transform: translateY(0);
         transition:
-          opacity 0.4s var(--ease-out),
-          transform 0.4s var(--ease-out),
+          opacity 0.45s var(--ease-out),
+          transform 0.45s var(--ease-out),
           visibility 0s;
+        pointer-events: auto;
       }
 
-      .shows-close-btn {
-        position: absolute;
-        top: 1rem;
-        right: 1rem;
-        font-size: 1.5rem;
-        line-height: 1;
-        color: rgba(255, 255, 255, 0.6);
-        padding: 4px;
-        transition: color 0.2s var(--ease-out);
-      }
-
-      .shows-close-btn:hover {
+      /* ===== DROPDOWN CONTENT STYLES ===== */
+      .dropdown-text {
+        font-size: 0.82rem;
+        line-height: 1.7;
         color: #ffffff;
+        font-weight: 500;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+        margin-bottom: 1rem;
+      }
+
+      .dropdown-text:last-child {
+        margin-bottom: 0;
+      }
+
+      .dropdown-text a {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+        padding-bottom: 1px;
+      }
+
+      .dropdown-text a:hover {
+        border-bottom-color: #ffffff;
         opacity: 1;
-      }
-
-      .shows-heading {
-        font-size: 0.65rem;
-        font-weight: 600;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.7);
-        margin-bottom: 0.75rem;
-        margin-top: 1.5rem;
-        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
-      }
-
-      .shows-heading:first-child {
-        margin-top: 0;
       }
 
       .shows-list {
         list-style: none;
-        border-top: 1px solid rgba(255, 255, 255, 0.15);
       }
 
       .shows-list li {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto auto;
+        display: flex;
+        justify-content: space-between;
         align-items: baseline;
         gap: 1rem;
-        padding: 0.65rem 0;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-        font-size: 0.85rem;
-        line-height: 1.45;
-        color: #ffffff;
-        font-weight: 500; /* Medium thick text */
-        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
-      }
-
-      .shows-upcoming li {
+        padding: 0.55rem 0;
+        font-size: 0.82rem;
+        line-height: 1.5;
         color: #ffffff;
         font-weight: 600;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
       }
 
-      .shows-recent li {
-        color: rgba(255, 255, 255, 0.85);
-        font-weight: 400;
+      .shows-list li:last-child {
+        border-bottom: none;
+      }
+
+      .show-venue {
+        flex: 1;
       }
 
       .show-date {
-        white-space: nowrap;
-        font-variant-numeric: tabular-nums;
-        font-size: 0.78rem;
+        font-size: 0.75rem;
+        font-weight: 500;
         opacity: 0.85;
+        white-space: nowrap;
       }
 
       .ticket-link {
         font-size: 0.65rem;
-        font-weight: 600;
-        letter-spacing: 0.12em;
+        font-weight: 700;
+        letter-spacing: 0.1em;
         text-transform: uppercase;
         color: #ffffff;
         white-space: nowrap;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
       }
 
       .ticket-link:hover {
         opacity: 0.7;
       }
 
-      /* ===== FOOTER ===== */
+      .contact-name {
+        display: block;
+        font-size: 0.88rem;
+        font-weight: 600;
+        margin-bottom: 0.35rem;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+      }
+
+      .contact-company {
+        display: block;
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        opacity: 0.85;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+      }
+
+      /* ===== FOOTER (BOTTOM-RIGHT — socials + copyright) ===== */
       .site--footer {
         position: fixed;
-        left: clamp(20px, 3vw, 44px);
         right: clamp(20px, 3vw, 44px);
         bottom: clamp(16px, 2.2vw, 24px);
         z-index: 10;
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px 20px;
-        font-size: 0.66rem;
-        letter-spacing: 0.5px;
-        color: var(--footer-ink);
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
         text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
       }
 
@@ -292,6 +382,7 @@
 
       .footer-links a {
         font-weight: 400;
+        font-size: 0.66rem;
         letter-spacing: 1.1px;
         text-transform: uppercase;
         color: var(--footer-ink);
@@ -303,75 +394,81 @@
         opacity: 0.85;
       }
 
+      .footer-copy {
+        font-size: 0.62rem;
+        letter-spacing: 0.5px;
+        color: var(--footer-ink);
+        opacity: 0.8;
+      }
+
       /* ===== MOBILE TWEAKS ===== */
       @media (max-width: 600px) {
         .site--header {
           padding: 20px;
         }
 
-        .site--main {
-          padding-top: 80px;
-          padding-bottom: 100px;
-          justify-content: flex-start;
+        .menu {
+          gap: 10px;
         }
 
-        .shows-container {
-          padding: 1.5rem 1rem;
-          background: rgba(
-            0,
-            0,
-            0,
-            0.25
-          ); /* Slightly darker on mobile for readability */
+        .menu-item {
+          font-size: 0.78rem;
+        }
+
+        /* On mobile: full-width zone with room below header and above footer */
+        .dropdown-area {
+          left: 20px;
+          right: 20px;
+          width: auto;
+          top: 170px;
+          bottom: 110px;
+        }
+
+        .dropdown-text {
+          font-size: 0.78rem;
         }
 
         .shows-list li {
-          grid-template-columns: minmax(0, 1fr) auto;
-          gap: 0.2rem 0.75rem;
-          font-size: 0.82rem;
-        }
-
-        .show-venue-name {
-          display: block;
-        }
-
-        .show-sep {
-          display: none;
-        }
-
-        .show-location {
-          display: block;
-          font-size: 0.72rem;
-          opacity: 0.7;
-        }
-
-        .ticket-link {
-          grid-column: 1 / -1;
-          justify-self: start;
-          margin-top: 0.25rem;
+          font-size: 0.78rem;
         }
 
         .site--footer {
-          flex-direction: column-reverse;
           align-items: flex-start;
-          gap: 8px;
-          bottom: 16px;
           left: 20px;
           right: 20px;
+          bottom: 16px;
+        }
+
+        .footer-links {
+          flex-wrap: wrap;
+          gap: 10px 16px;
+        }
+
+        .footer-links a {
+          font-size: 0.62rem;
         }
       }
     </style>
   </head>
 
   <body>
-    <!-- BACKGROUND -->
-    <img
-      class="bg-img"
-      src="img/nourharkati.jpg"
-      alt="Nour Harkati"
-      fetchpriority="high"
-      decoding="async"
-    />
+    <!-- SCROLLING BACKGROUND GALLERY -->
+    <div class="bg-gallery" id="bgGallery">
+      <div class="bg-slide">
+        <picture>
+          <source
+            media="(max-width: 600px)"
+            srcset="img/nourharkati-mobile.jpg"
+          />
+          <img
+            src="img/nourharkati.jpg"
+            alt="Nour Harkati"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </picture>
+      </div>
+    </div>
     <div class="bg-scrim" aria-hidden="true"></div>
 
     <!-- HEADER -->
@@ -385,29 +482,64 @@
           >ﻧﻮر ﺣﺮﻛﺎﺗﻲ</a
         >
       </h1>
-      <button
-        class="shows-toggle-btn"
-        id="showsToggle"
-        aria-expanded="false"
-        aria-controls="showsContainer"
-      >
-        shows
-      </button>
+
+      <!-- MENU -->
+      <nav class="menu">
+        <button class="menu-item" data-dropdown="about">about</button>
+        <button class="menu-item" data-dropdown="updates">updates</button>
+        <button class="menu-item" data-dropdown="shows">shows</button>
+        <button class="menu-item" data-dropdown="contact">contact</button>
+      </nav>
     </header>
 
-    <!-- MAIN CONTENT (SHOWS) -->
-    <main class="site--main">
-      <div class="shows-container" id="showsContainer">
-        <button
-          class="shows-close-btn"
-          id="showsClose"
-          aria-label="Close shows list"
-        >
-          ×
-        </button>
+    <!-- DROPDOWN AREA (LEFT — dedicated zone) -->
+    <div class="dropdown-area">
+      <!-- ABOUT -->
+      <div class="dropdown-content" id="dropdown-about">
+        <p class="dropdown-text">
+          Born in Tunis and based in New York, Nour Harkati weaves North
+          African, Arabic, and Mediterranean roots with Western life through
+          albums like Helwess, Sehi, and Moulena. Guided by the ancient pulse of
+          the guembri and the resonant depth of the oud, his work moves like a
+          sonic nomad across borders and eras. After stepping back from the
+          industry's noise, he has returned to the oud—an instrument that has
+          been resting in the shadows, patiently waiting for its turn—layering
+          its ancient voice with ambient beats, raw textures, and field
+          recordings into warm, cinematic landscapes. Each piece is a quiet act
+          of storytelling, bridging past, present, and future.
+        </p>
+      </div>
 
-        <h2 class="shows-heading">Upcoming Shows</h2>
-        <ul class="shows-list shows-upcoming">
+      <!-- UPDATES -->
+      <div class="dropdown-content" id="dropdown-updates">
+        <p class="dropdown-text">
+          This new chapter is a return to essence, stripping away the noise to treat
+          music once again as sacred art. Stepping away from the rush of social media
+          and mass-production streaming platforms, a slower, more intentional way of
+          sharing craft takes shape. With the oud as an ancient anchor, this new body
+          of work weaves abstract vocals, organic textures, and ambient soundscapes
+          into slow evolving landscapes, an invitation to step outside the algorithm
+          and experience sound as a quiet, unhurried ritual. Follow along on
+          <a
+            href="https://bandcamp.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Bandcamp</a
+          >
+          or
+          <a
+            href="https://bnds.us"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Bandsintown</a
+          >
+          to be the first to step into this space, when it's time to connect.
+        </p>
+      </div>
+
+      <!-- SHOWS -->
+      <div class="dropdown-content" id="dropdown-shows">
+        <ul class="shows-list">
           <li>
             <span class="show-venue">Lincoln Center</span>
             <span class="show-date">Feb 4, 2027</span>
@@ -431,133 +563,26 @@
             >
           </li>
         </ul>
-
-        <h2 class="shows-heading">Recent Shows</h2>
-        <ul class="shows-list shows-recent">
-          <li>
-            <span class="show-venue"
-              ><span class="show-venue-name"
-                >Lotus World Music &amp; Arts Festival</span
-              ><span class="show-sep" aria-hidden="true">, </span
-              ><span class="show-location">Bloomington, IN</span></span
-            >
-            <span class="show-date">Oct 2, 2026</span>
-          </li>
-          <li>
-            <span class="show-venue"
-              ><span class="show-venue-name">Montana Folk Festival</span
-              ><span class="show-sep" aria-hidden="true">, </span
-              ><span class="show-location">Butte, MT</span></span
-            >
-            <span class="show-date">Jul 10, 2026</span>
-          </li>
-          <li>
-            <span class="show-venue"
-              ><span class="show-venue-name"
-                >National Geographic Museum of Exploration</span
-              ><span class="show-sep" aria-hidden="true">, </span
-              ><span class="show-location">Washington, DC</span></span
-            >
-            <span class="show-date">Jun 27, 2026</span>
-          </li>
-          <li>
-            <span class="show-venue"
-              ><span class="show-venue-name">Opus 40</span
-              ><span class="show-sep" aria-hidden="true">, </span
-              ><span class="show-location">Saugerties, NY</span></span
-            >
-            <span class="show-date">Jun 20, 2026</span>
-          </li>
-          <li>
-            <span class="show-venue"
-              ><span class="show-venue-name">West Kortright Centre</span
-              ><span class="show-sep" aria-hidden="true">, </span
-              ><span class="show-location">East Meredith, NY</span></span
-            >
-            <span class="show-date">May 29, 2026</span>
-          </li>
-          <li>
-            <span class="show-venue"
-              ><span class="show-venue-name">The Cedar Cultural Center</span
-              ><span class="show-sep" aria-hidden="true">, </span
-              ><span class="show-location">Minneapolis, MN</span></span
-            >
-            <span class="show-date">Mar 28, 2026</span>
-          </li>
-          <li>
-            <span class="show-venue"
-              ><span class="show-venue-name">Global Fest</span
-              ><span class="show-sep" aria-hidden="true">, </span
-              ><span class="show-location">New York, NY</span></span
-            >
-            <span class="show-date">Jan 11, 2026</span>
-          </li>
-          <li>
-            <span class="show-venue"
-              ><span class="show-venue-name">Permanent Records Roadhouse</span
-              ><span class="show-sep" aria-hidden="true">, </span
-              ><span class="show-location">Los Angeles, CA</span></span
-            >
-            <span class="show-date">Nov 23, 2025</span>
-          </li>
-          <li>
-            <span class="show-venue"
-              ><span class="show-venue-name">The 4 Star Theater</span
-              ><span class="show-sep" aria-hidden="true">, </span
-              ><span class="show-location">San Francisco, CA</span></span
-            >
-            <span class="show-date">Nov 21, 2025</span>
-          </li>
-          <li>
-            <span class="show-venue"
-              ><span class="show-venue-name">KEXP Live Performance</span
-              ><span class="show-sep" aria-hidden="true">, </span
-              ><span class="show-location">Seattle, WA</span></span
-            >
-            <span class="show-date">Nov 12, 2025</span>
-          </li>
-          <li>
-            <span class="show-venue"
-              ><span class="show-venue-name">Celebrate Brooklyn by BRIC</span
-              ><span class="show-sep" aria-hidden="true">, </span
-              ><span class="show-location">Brooklyn, NY</span></span
-            >
-            <span class="show-date">Jun 20, 2025</span>
-          </li>
-          <li>
-            <span class="show-venue"
-              ><span class="show-venue-name">Brooklyn Academy of Music</span
-              ><span class="show-sep" aria-hidden="true">, </span
-              ><span class="show-location">Brooklyn, NY</span></span
-            >
-            <span class="show-date">May 4, 2025</span>
-          </li>
-          <li>
-            <span class="show-venue"
-              ><span class="show-venue-name">Pioneer Works</span
-              ><span class="show-sep" aria-hidden="true">, </span
-              ><span class="show-location">Brooklyn, NY</span></span
-            >
-            <span class="show-date">Apr 13, 2025</span>
-          </li>
-          <li>
-            <span class="show-venue"
-              ><span class="show-venue-name">Public Records</span
-              ><span class="show-sep" aria-hidden="true">, </span
-              ><span class="show-location">Brooklyn, NY</span></span
-            >
-            <span class="show-date">Dec 11, 2024</span>
-          </li>
-        </ul>
       </div>
-    </main>
 
-    <!-- FOOTER -->
+      <!-- CONTACT -->
+      <div class="dropdown-content" id="dropdown-contact">
+        <a href="mailto:dgaar@atomicmusicgroup.com" class="contact-name"
+          >David Gaar</a
+        >
+        <span class="contact-company">Atomic Music Group</span>
+      </div>
+    </div>
+
+    <!-- FOOTER (BOTTOM-RIGHT) -->
     <footer class="site--footer">
-      <p class="footer-copy">
-        &copy; <span id="year">2026</span> Nour Harkati. All rights reserved.
-      </p>
       <div class="footer-links">
+        <a
+          href="https://www.instagram.com/nourharkati"
+          target="_blank"
+          rel="noopener noreferrer"
+          >INSTAGRAM</a
+        >
         <a
           href="https://www.youtube.com/nourharkati"
           target="_blank"
@@ -576,13 +601,10 @@
           rel="noopener noreferrer"
           >BANDCAMP</a
         >
-        <a
-          href="mailto:dgaar@atomicmusicgroup.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          >BOOKING</a
-        >
       </div>
+      <p class="footer-copy">
+        &copy; <span id="year">2026</span> Nour Harkati. All rights reserved.
+      </p>
     </footer>
 
     <script>
@@ -591,32 +613,78 @@
         new Date().getFullYear(),
       );
 
-      // Toggle Shows Logic
-      const showsToggle = document.getElementById("showsToggle");
-      const showsContainer = document.getElementById("showsContainer");
-      const showsClose = document.getElementById("showsClose");
+      // ===== BACKGROUND GALLERY LOGIC =====
+      const TOTAL_SLIDES = 15;
+      const bgGallery = document.getElementById("bgGallery");
 
-      function toggleShows() {
-        const isOpen = showsContainer.classList.contains("is-open");
-        if (isOpen) {
-          showsContainer.classList.remove("is-open");
-          showsToggle.setAttribute("aria-expanded", "false");
-        } else {
-          showsContainer.classList.add("is-open");
-          showsToggle.setAttribute("aria-expanded", "true");
+      const frag = document.createDocumentFragment();
+      for (let i = 1; i < TOTAL_SLIDES; i++) {
+        const slide = document.createElement("div");
+        slide.className = "bg-slide";
+
+        const picture = document.createElement("picture");
+        const source = document.createElement("source");
+        source.media = "(max-width: 600px)";
+        source.srcset = `img/nourharkati-mobile-${i}.jpg`;
+
+        const img = document.createElement("img");
+        img.src = `img/nourharkati-${i}.jpg`;
+        img.alt = `Nour Harkati — photo ${i + 1}`;
+        img.loading = i <= 2 ? "eager" : "lazy";
+        img.decoding = "async";
+
+        picture.appendChild(source);
+        picture.appendChild(img);
+        slide.appendChild(picture);
+        frag.appendChild(slide);
+      }
+      bgGallery.appendChild(frag);
+
+      // ===== DROPDOWN LOGIC =====
+      const menuItems = document.querySelectorAll(".menu-item");
+      const dropdowns = document.querySelectorAll(".dropdown-content");
+
+      function closeAllDropdowns() {
+        dropdowns.forEach((dropdown) => {
+          dropdown.classList.remove("is-open");
+        });
+        menuItems.forEach((item) => {
+          item.classList.remove("is-active");
+        });
+      }
+
+      function toggleDropdown(targetId) {
+        const targetDropdown = document.getElementById(`dropdown-${targetId}`);
+        const isActive = targetDropdown.classList.contains("is-open");
+
+        closeAllDropdowns();
+
+        if (!isActive) {
+          targetDropdown.classList.add("is-open");
+          const menuItem = document.querySelector(
+            `[data-dropdown="${targetId}"]`,
+          );
+          menuItem.classList.add("is-active");
         }
       }
 
-      showsToggle.addEventListener("click", toggleShows);
-      showsClose.addEventListener("click", toggleShows);
+      menuItems.forEach((item) => {
+        item.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const target = item.getAttribute("data-dropdown");
+          toggleDropdown(target);
+        });
+      });
 
-      // Close on Escape key
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".dropdown-area") && !e.target.closest(".menu")) {
+          closeAllDropdowns();
+        }
+      });
+
       document.addEventListener("keydown", (e) => {
-        if (
-          e.key === "Escape" &&
-          showsContainer.classList.contains("is-open")
-        ) {
-          toggleShows();
+        if (e.key === "Escape") {
+          closeAllDropdowns();
         }
       });
     </script>

@@ -91,7 +91,8 @@
 
       a:hover,
       button:hover {
-        opacity: 0.78;
+        color: #ffffff;
+        opacity: 1;
       }
 
       a:focus-visible,
@@ -100,35 +101,17 @@
         outline-offset: 4px;
       }
 
-      /* ===== SCROLLING BACKGROUND GALLERY ===== */
-      .bg-gallery {
+      /* ===== STATIC BACKGROUND PHOTO ===== */
+      .bg-photo {
         position: fixed;
         inset: 0;
         width: 100%;
         height: 100%;
-        overflow-y: scroll;
-        scroll-snap-type: y mandatory;
-        scroll-behavior: smooth;
-        overscroll-behavior-y: none;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
         z-index: 0;
         background-color: var(--bg);
       }
 
-      .bg-gallery::-webkit-scrollbar {
-        display: none;
-      }
-
-      .bg-slide {
-        width: 100%;
-        height: 100vh;
-        scroll-snap-align: start;
-        position: relative;
-      }
-
-      .bg-slide picture,
-      .bg-slide img {
+      .bg-photo img {
         display: block;
         width: 100%;
         height: 100%;
@@ -187,22 +170,26 @@
 
       .menu-item {
         font-size: 0.82rem;
-        font-weight: 400;
+        font-weight: 500;
         letter-spacing: 0.06em;
         text-transform: lowercase;
         color: var(--ink);
         text-shadow: 0 1px 14px rgba(0, 0, 0, 0.45);
         padding: 4px 0;
         position: relative;
-        transition: opacity 0.2s var(--ease-out);
-      }
-
-      .menu-item:hover {
-        opacity: 0.78;
+        transition:
+          color 0.2s var(--ease-out),
+          opacity 0.2s var(--ease-out);
       }
 
       .menu-item.is-active {
         opacity: 0.6;
+      }
+
+      .menu-item:hover,
+      .menu-item.is-active:hover {
+        color: #ffffff;
+        opacity: 1;
       }
 
       .menu-item.is-active::after {
@@ -317,7 +304,8 @@
       }
 
       .ticket-link:hover {
-        opacity: 0.7;
+        color: #ffffff;
+        opacity: 1;
       }
 
       .contact-name {
@@ -358,7 +346,7 @@
       }
 
       .footer-links a {
-        font-weight: 400;
+        font-weight: 500;
         font-size: 0.66rem;
         letter-spacing: 1.1px;
         text-transform: uppercase;
@@ -368,7 +356,7 @@
 
       .footer-links a:hover {
         color: #ffffff;
-        opacity: 0.85;
+        opacity: 1;
       }
 
       .footer-copy {
@@ -425,22 +413,14 @@
   </head>
 
   <body>
-    <!-- SCROLLING BACKGROUND GALLERY -->
-    <div class="bg-gallery" id="bgGallery">
-      <div class="bg-slide">
-        <picture>
-          <source
-            media="(max-width: 600px)"
-            srcset="img/nourharkati-mobile.jpg"
-          />
-          <img
-            src="img/nourharkati.jpg"
-            alt="Nour Harkati"
-            fetchpriority="high"
-            decoding="async"
-          />
-        </picture>
-      </div>
+    <!-- HOME BACKGROUND PHOTO -->
+    <div class="bg-photo">
+      <img
+        src="img/nourharkati-home.jpg"
+        alt="Nour Harkati"
+        fetchpriority="high"
+        decoding="async"
+      />
     </div>
     <div class="bg-scrim" aria-hidden="true"></div>
 
@@ -540,33 +520,6 @@
       document.getElementById("year").textContent = String(
         new Date().getFullYear(),
       );
-
-      // ===== BACKGROUND GALLERY LOGIC =====
-      const TOTAL_SLIDES = 15;
-      const bgGallery = document.getElementById("bgGallery");
-
-      const frag = document.createDocumentFragment();
-      for (let i = 1; i < TOTAL_SLIDES; i++) {
-        const slide = document.createElement("div");
-        slide.className = "bg-slide";
-
-        const picture = document.createElement("picture");
-        const source = document.createElement("source");
-        source.media = "(max-width: 600px)";
-        source.srcset = `img/nourharkati-mobile-${i}.jpg`;
-
-        const img = document.createElement("img");
-        img.src = `img/nourharkati-${i}.jpg`;
-        img.alt = `Nour Harkati — photo ${i + 1}`;
-        img.loading = i <= 2 ? "eager" : "lazy";
-        img.decoding = "async";
-
-        picture.appendChild(source);
-        picture.appendChild(img);
-        slide.appendChild(picture);
-        frag.appendChild(slide);
-      }
-      bgGallery.appendChild(frag);
 
       // ===== DROPDOWN LOGIC =====
       const menuItems = document.querySelectorAll(".menu-item");

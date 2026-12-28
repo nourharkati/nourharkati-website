@@ -5,15 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
-    <!-- SECURITY HEADERS -->
+    <!-- Allows VS Code Live Server WebSocket locally while blocking external connections.
+         In production, set connect-src 'none' (plus frame-ancestors, nosniff, HSTS) in your host's _headers file. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none';"
-    />
-    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-    <meta
-      name="permissions-policy"
-      content="geolocation=(), microphone=(), camera=(), payment=()"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'self'; form-action 'none';"
     />
 
     <title>Nour Harkati</title>
@@ -24,6 +20,7 @@
 
     <!-- FAVICON -->
     <link rel="icon" type="image/png" href="icon.png" />
+    <link rel="shortcut icon" type="image/png" href="icon.png" />
     <link rel="apple-touch-icon" href="icon.png" />
 
     <style>
@@ -38,9 +35,12 @@
 
       :root {
         --bg: #0c0c0c;
-        --ink: #ffffff;
-        --footer-ink: #f1f1f1;
+        --ink: #f1f1f1;
+        --ink-hover: #ffffff;
+        --hairline: rgba(255, 255, 255, 0.22);
         --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        --pad-x: clamp(20px, 3vw, 44px);
+        --pad-y: clamp(20px, 2.5vw, 32px);
       }
 
       /* ===== RESET ===== */
@@ -69,44 +69,50 @@
       /* ===== TEXT SELECTION ===== */
       ::selection {
         background-color: #f1f1f1;
-        color: #323232;
+        color: #1c1c1c;
       }
       ::-moz-selection {
         background-color: #f1f1f1;
-        color: #323232;
+        color: #1c1c1c;
       }
 
       a,
       button {
-        color: inherit;
+        color: var(--ink);
         text-decoration: none;
         font-family: inherit;
+        font-weight: 500;
         border: none;
         background: none;
         cursor: pointer;
+        opacity: 0.72;
         transition:
-          color 0.2s var(--ease-out),
-          opacity 0.2s var(--ease-out);
+          color 0.25s var(--ease-out),
+          border-color 0.25s var(--ease-out),
+          opacity 0.25s var(--ease-out);
       }
 
       a:hover,
-      button:hover {
-        color: #ffffff;
+      button:hover,
+      a:focus-visible,
+      button:focus-visible {
+        color: var(--ink-hover);
         opacity: 1;
       }
 
       a:focus-visible,
       button:focus-visible {
-        outline: 1.5px solid var(--ink);
+        outline: 1.5px solid var(--ink-hover);
         outline-offset: 4px;
       }
 
-      /* ===== STATIC BACKGROUND PHOTO ===== */
+      /* ===== STATIC BACKGROUND PHOTO (raw, no shadow layer) ===== */
       .bg-photo {
         position: fixed;
         inset: 0;
         width: 100%;
-        height: 100%;
+        height: 100vh;
+        height: 100dvh;
         z-index: 0;
         background-color: var(--bg);
       }
@@ -122,42 +128,37 @@
         -webkit-user-drag: none;
       }
 
-      .bg-scrim {
-        position: fixed;
-        inset: 0;
-        z-index: 1;
-        pointer-events: none;
-        background: linear-gradient(
-          to bottom,
-          rgba(0, 0, 0, 0.5) 0%,
-          rgba(0, 0, 0, 0.15) 30%,
-          rgba(0, 0, 0, 0.15) 70%,
-          rgba(0, 0, 0, 0.6) 100%
-        );
-      }
-
       /* ===== HEADER (TOP-LEFT LOGO + TOP-RIGHT MENU) ===== */
       .site--header {
         position: fixed;
         top: 0;
         left: 0;
         right: 0;
-        z-index: 10;
-        padding: clamp(20px, 2.5vw, 32px) clamp(20px, 3vw, 44px);
+        z-index: 60;
+        padding: var(--pad-y) var(--pad-x);
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
+        pointer-events: none;
       }
 
       .site--header--logo {
         font-size: clamp(1.55rem, 2.4vw, 1.95rem);
         line-height: 1;
+        pointer-events: auto;
       }
 
       .site--header--logo a {
         font-family: "Mawzoon", "Avenir Next", sans-serif;
+        font-weight: 400;
         color: var(--ink);
-        text-shadow: 0 1px 14px rgba(0, 0, 0, 0.45);
+        opacity: 0.85;
+      }
+
+      .site--header--logo a:hover,
+      .site--header--logo a:focus-visible {
+        color: var(--ink-hover);
+        opacity: 1;
       }
 
       /* ===== MENU (TOP-RIGHT) ===== */
@@ -166,6 +167,7 @@
         flex-direction: column;
         gap: 12px;
         align-items: flex-end;
+        pointer-events: auto;
       }
 
       .menu-item {
@@ -174,21 +176,15 @@
         letter-spacing: 0.06em;
         text-transform: lowercase;
         color: var(--ink);
-        text-shadow: 0 1px 14px rgba(0, 0, 0, 0.45);
+        opacity: 0.72;
         padding: 4px 0;
         position: relative;
-        transition:
-          color 0.2s var(--ease-out),
-          opacity 0.2s var(--ease-out);
-      }
-
-      .menu-item.is-active {
-        opacity: 0.6;
       }
 
       .menu-item:hover,
-      .menu-item.is-active:hover {
-        color: #ffffff;
+      .menu-item:focus-visible,
+      .menu-item.is-active {
+        color: var(--ink-hover);
         opacity: 1;
       }
 
@@ -199,16 +195,16 @@
         left: 0;
         right: 0;
         height: 1px;
-        background: rgba(255, 255, 255, 0.4);
+        background: rgba(255, 255, 255, 0.75);
       }
 
-      /* ===== DROPDOWN AREA (LEFT — dedicated zone, never overlaps menu) ===== */
+      /* ===== DROPDOWN AREA (LEFT — dedicated zone, below header z-index) ===== */
       .dropdown-area {
         position: fixed;
-        top: clamp(100px, 13vh, 136px);
-        bottom: clamp(70px, 8vh, 100px);
-        left: clamp(20px, 3vw, 44px);
-        width: min(420px, calc(100vw - 40px));
+        top: clamp(96px, 13vh, 132px);
+        bottom: clamp(70px, 8vh, 96px);
+        left: var(--pad-x);
+        width: min(580px, calc(100vw - 40px));
         z-index: 50;
         pointer-events: none;
       }
@@ -221,31 +217,26 @@
         max-height: 100%;
         opacity: 0;
         visibility: hidden;
-        transform: translateY(12px);
+        transform: translateY(10px);
         transition:
-          opacity 0.45s var(--ease-out),
-          transform 0.45s var(--ease-out),
-          visibility 0s linear 0.45s;
+          opacity 0.42s var(--ease-out),
+          transform 0.42s var(--ease-out),
+          visibility 0s linear 0.42s;
         pointer-events: none;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
-        scrollbar-width: thin;
-        scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
-        padding-right: 8px;
-      }
-
-      /* Shows sits higher up and gets full vertical room to grow & scroll */
-      #dropdown-shows {
-        top: 0;
-        bottom: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
       }
 
       .dropdown-content::-webkit-scrollbar {
-        width: 4px;
+        display: none;
       }
-      .dropdown-content::-webkit-scrollbar-thumb {
-        background-color: rgba(255, 255, 255, 0.3);
-        border-radius: 2px;
+
+      #dropdown-shows {
+        top: 0;
+        bottom: auto;
       }
 
       .dropdown-content.is-open {
@@ -253,67 +244,111 @@
         visibility: visible;
         transform: translateY(0);
         transition:
-          opacity 0.45s var(--ease-out),
-          transform 0.45s var(--ease-out),
+          opacity 0.42s var(--ease-out),
+          transform 0.42s var(--ease-out),
           visibility 0s;
         pointer-events: auto;
       }
 
-      /* ===== DROPDOWN CONTENT STYLES ===== */
+      /* ===== SHOWS LIST (zero text-shadow) ===== */
+      .shows-section {
+        margin-bottom: 28px;
+      }
+
+      .shows-section:last-child {
+        margin-bottom: 0;
+      }
+
+      .shows-heading {
+        font-size: 0.65rem;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ink);
+        margin-bottom: 10px;
+      }
+
       .shows-list {
         list-style: none;
       }
 
       .shows-list li {
         display: flex;
+        flex-direction: row;
         justify-content: space-between;
         align-items: baseline;
-        gap: 1rem;
-        padding: 0.55rem 0;
-        font-size: 0.82rem;
-        line-height: 1.5;
-        color: #ffffff;
-        font-weight: 600;
-        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        gap: 1.25rem;
+        padding: 0.6rem 0;
+        font-size: 0.8rem;
+        line-height: 1.45;
+        color: var(--ink);
+        font-weight: 400;
+        border-bottom: 1px solid var(--hairline);
       }
 
       .shows-list li:last-child {
         border-bottom: none;
       }
 
+      .shows-list.upcoming li {
+        color: var(--ink-hover);
+        font-weight: 600;
+      }
+
       .show-venue {
         flex: 1;
+        min-width: 0;
+      }
+
+      .show-meta {
+        display: flex;
+        align-items: baseline;
+        gap: 1rem;
+        white-space: nowrap;
+        flex-shrink: 0;
       }
 
       .show-date {
-        font-size: 0.75rem;
-        font-weight: 500;
-        opacity: 0.85;
+        font-size: 0.74rem;
+        font-variant-numeric: tabular-nums;
         white-space: nowrap;
+        flex-shrink: 0;
+        text-align: right;
       }
 
       .ticket-link {
-        font-size: 0.65rem;
-        font-weight: 700;
+        font-size: 0.64rem;
+        font-weight: 500;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: #ffffff;
+        color: var(--ink);
+        opacity: 0.75;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+        padding-bottom: 1px;
         white-space: nowrap;
-        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
       }
 
-      .ticket-link:hover {
-        color: #ffffff;
+      .ticket-link:hover,
+      .ticket-link:focus-visible {
+        color: var(--ink-hover);
         opacity: 1;
+        border-bottom-color: var(--ink-hover);
       }
 
+      /* ===== CONTACT (zero text-shadow) ===== */
       .contact-name {
-        display: block;
-        font-size: 0.88rem;
-        font-weight: 600;
-        margin-bottom: 0.35rem;
-        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+        display: inline-block;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--ink);
+        opacity: 0.78;
+        margin-bottom: 0.3rem;
+      }
+
+      .contact-name:hover,
+      .contact-name:focus-visible {
+        color: var(--ink-hover);
+        opacity: 1;
       }
 
       .contact-company {
@@ -322,21 +357,19 @@
         font-weight: 500;
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        opacity: 0.85;
-        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+        color: var(--ink);
       }
 
       /* ===== FOOTER (BOTTOM-RIGHT — socials + copyright) ===== */
       .site--footer {
         position: fixed;
-        right: clamp(20px, 3vw, 44px);
+        right: var(--pad-x);
         bottom: clamp(16px, 2.2vw, 24px);
-        z-index: 10;
+        z-index: 20;
         display: flex;
         flex-direction: column;
         align-items: flex-end;
         gap: 10px;
-        text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
       }
 
       .footer-links {
@@ -350,23 +383,25 @@
         font-size: 0.66rem;
         letter-spacing: 1.1px;
         text-transform: uppercase;
-        color: var(--footer-ink);
+        color: var(--ink);
+        opacity: 0.72;
         white-space: nowrap;
       }
 
-      .footer-links a:hover {
-        color: #ffffff;
+      .footer-links a:hover,
+      .footer-links a:focus-visible {
+        color: var(--ink-hover);
         opacity: 1;
       }
 
       .footer-copy {
         font-size: 0.62rem;
         letter-spacing: 0.5px;
-        color: var(--footer-ink);
-        opacity: 0.8;
+        color: var(--ink);
+        opacity: 0.75;
       }
 
-      /* ===== MOBILE TWEAKS ===== */
+      /* ===== MOBILE TWEAKS (keeps desktop side-by-side show list) ===== */
       @media (max-width: 600px) {
         .site--header {
           padding: 20px;
@@ -380,17 +415,43 @@
           font-size: 0.78rem;
         }
 
-        /* On mobile: full-width zone with room below header and above footer */
         .dropdown-area {
           left: 20px;
           right: 20px;
           width: auto;
-          top: 115px;
-          bottom: 110px;
+          top: 132px;
+          bottom: 108px;
+        }
+
+        .shows-section {
+          margin-bottom: 22px;
+        }
+
+        .shows-heading {
+          font-size: 0.58rem;
+          margin-bottom: 8px;
         }
 
         .shows-list li {
-          font-size: 0.78rem;
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: baseline;
+          gap: 0.65rem;
+          padding: 0.5rem 0;
+          font-size: clamp(0.6rem, 2.5vw, 0.72rem);
+          line-height: 1.35;
+        }
+
+        .show-meta {
+          gap: 0.55rem;
+        }
+
+        .show-date {
+          font-size: clamp(0.58rem, 2.3vw, 0.68rem);
+        }
+
+        .ticket-link {
+          font-size: clamp(0.54rem, 2.1vw, 0.62rem);
         }
 
         .site--footer {
@@ -409,6 +470,14 @@
           font-size: 0.62rem;
         }
       }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+        }
+      }
     </style>
   </head>
 
@@ -422,7 +491,6 @@
         decoding="async"
       />
     </div>
-    <div class="bg-scrim" aria-hidden="true"></div>
 
     <!-- HEADER -->
     <header class="site--header">
@@ -437,49 +505,151 @@
       </h1>
 
       <!-- MENU -->
-      <nav class="menu">
-        <button class="menu-item" data-dropdown="shows">shows</button>
-        <button class="menu-item" data-dropdown="contact">contact</button>
+      <nav class="menu" aria-label="Primary">
+        <a
+          href="https://www.youtube.com/watch?v=o9s17K4tXbk"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="menu-item"
+          >kexp</a
+        >
+        <button
+          type="button"
+          class="menu-item"
+          data-dropdown="shows"
+          aria-expanded="false"
+          aria-controls="dropdown-shows"
+        >
+          shows
+        </button>
+        <button
+          type="button"
+          class="menu-item"
+          data-dropdown="contact"
+          aria-expanded="false"
+          aria-controls="dropdown-contact"
+        >
+          contact
+        </button>
       </nav>
     </header>
 
     <!-- DROPDOWN AREA (LEFT — dedicated zone) -->
     <div class="dropdown-area">
       <!-- SHOWS -->
-      <div class="dropdown-content" id="dropdown-shows">
-        <ul class="shows-list">
-          <li>
-            <span class="show-venue">Lincoln Center</span>
-            <span class="show-date">Feb 4, 2027</span>
-            <a
-              href="https://lincolncenter.org/series/lincoln-center-presents/nour-harkati-1-506"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="ticket-link"
-              >Tickets</a
-            >
-          </li>
-          <li>
-            <span class="show-venue">Brooklyn Museum</span>
-            <span class="show-date">Apr 3, 2027</span>
-            <a
-              href="https://www.bandsintown.com/a/1490660"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="ticket-link"
-              >Soon</a
-            >
-          </li>
-        </ul>
-      </div>
+      <section
+        class="dropdown-content"
+        id="dropdown-shows"
+        role="region"
+        aria-label="Shows"
+      >
+        <div class="shows-section">
+          <h2 class="shows-heading">Upcoming Shows</h2>
+          <ul class="shows-list upcoming">
+            <li>
+              <span class="show-venue">Lincoln Center</span>
+              <span class="show-meta">
+                <span class="show-date">Feb 4, 2027</span>
+                <a
+                  href="https://lincolncenter.org/series/lincoln-center-presents/nour-harkati-1-506"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ticket-link"
+                  >Tickets</a
+                >
+              </span>
+            </li>
+            <li>
+              <span class="show-venue">Brooklyn Museum</span>
+              <span class="show-meta">
+                <span class="show-date">Apr 3, 2027</span>
+                <a
+                  href="https://www.bandsintown.com/a/1490660"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ticket-link"
+                  >Soon</a
+                >
+              </span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="shows-section">
+          <h2 class="shows-heading">Recent Shows</h2>
+          <ul class="shows-list">
+            <li>
+              <span class="show-venue">Lotus World Music &amp; Arts Festival, Bloomington, IN</span>
+              <span class="show-date">Oct 2, 2026</span>
+            </li>
+            <li>
+              <span class="show-venue">Montana Folk Festival, Butte, MT</span>
+              <span class="show-date">Jul 10, 2026</span>
+            </li>
+            <li>
+              <span class="show-venue">National Geographic Museum of Exploration, Washington, DC</span>
+              <span class="show-date">Jun 27, 2026</span>
+            </li>
+            <li>
+              <span class="show-venue">Opus 40, Saugerties, NY</span>
+              <span class="show-date">Jun 20, 2026</span>
+            </li>
+            <li>
+              <span class="show-venue">West Kortright Centre, East Meredith, NY</span>
+              <span class="show-date">May 29, 2026</span>
+            </li>
+            <li>
+              <span class="show-venue">The Cedar Cultural Center, Minneapolis, MN</span>
+              <span class="show-date">Mar 28, 2026</span>
+            </li>
+            <li>
+              <span class="show-venue">Global Fest, New York, NY</span>
+              <span class="show-date">Jan 11, 2026</span>
+            </li>
+            <li>
+              <span class="show-venue">Permanent Records Roadhouse, Los Angeles, CA</span>
+              <span class="show-date">Nov 23, 2025</span>
+            </li>
+            <li>
+              <span class="show-venue">The 4 Star Theater, San Francisco, CA</span>
+              <span class="show-date">Nov 21, 2025</span>
+            </li>
+            <li>
+              <span class="show-venue">KEXP Live Performance, Seattle, WA</span>
+              <span class="show-date">Nov 12, 2025</span>
+            </li>
+            <li>
+              <span class="show-venue">Celebrate Brooklyn by BRIC, Brooklyn, NY</span>
+              <span class="show-date">Jun 20, 2025</span>
+            </li>
+            <li>
+              <span class="show-venue">Brooklyn Academy of Music, Brooklyn, NY</span>
+              <span class="show-date">May 4, 2025</span>
+            </li>
+            <li>
+              <span class="show-venue">Pioneer Works, Brooklyn, NY</span>
+              <span class="show-date">Apr 13, 2025</span>
+            </li>
+            <li>
+              <span class="show-venue">Public Records, Brooklyn, NY</span>
+              <span class="show-date">Dec 11, 2024</span>
+            </li>
+          </ul>
+        </div>
+      </section>
 
       <!-- CONTACT -->
-      <div class="dropdown-content" id="dropdown-contact">
+      <section
+        class="dropdown-content"
+        id="dropdown-contact"
+        role="region"
+        aria-label="Contact"
+      >
         <a href="mailto:dgaar@atomicmusicgroup.com" class="contact-name"
           >David Gaar</a
         >
         <span class="contact-company">Atomic Music Group</span>
-      </div>
+      </section>
     </div>
 
     <!-- FOOTER (BOTTOM-RIGHT) -->
@@ -516,49 +686,58 @@
     </footer>
 
     <script>
-      // Dynamic year
-      document.getElementById("year").textContent = String(
-        new Date().getFullYear(),
-      );
+      "use strict";
 
-      // ===== DROPDOWN LOGIC =====
-      const menuItems = document.querySelectorAll(".menu-item");
+      const yearEl = document.getElementById("year");
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+
+      const menuButtons = document.querySelectorAll(".menu-item[data-dropdown]");
       const dropdowns = document.querySelectorAll(".dropdown-content");
 
       function closeAllDropdowns() {
         dropdowns.forEach((dropdown) => {
           dropdown.classList.remove("is-open");
         });
-        menuItems.forEach((item) => {
-          item.classList.remove("is-active");
+        menuButtons.forEach((btn) => {
+          btn.classList.remove("is-active");
+          btn.setAttribute("aria-expanded", "false");
         });
       }
 
       function toggleDropdown(targetId) {
         const targetDropdown = document.getElementById(`dropdown-${targetId}`);
-        const isActive = targetDropdown.classList.contains("is-open");
+        if (!targetDropdown) return;
 
+        const isActive = targetDropdown.classList.contains("is-open");
         closeAllDropdowns();
 
         if (!isActive) {
           targetDropdown.classList.add("is-open");
-          const menuItem = document.querySelector(
-            `[data-dropdown="${targetId}"]`,
+          const activeBtn = document.querySelector(
+            `.menu-item[data-dropdown="${targetId}"]`,
           );
-          menuItem.classList.add("is-active");
+          if (activeBtn) {
+            activeBtn.classList.add("is-active");
+            activeBtn.setAttribute("aria-expanded", "true");
+          }
         }
       }
 
-      menuItems.forEach((item) => {
-        item.addEventListener("click", (e) => {
+      menuButtons.forEach((btn) => {
+        btn.addEventListener("click", (e) => {
           e.stopPropagation();
-          const target = item.getAttribute("data-dropdown");
-          toggleDropdown(target);
+          const target = btn.getAttribute("data-dropdown");
+          if (target) toggleDropdown(target);
         });
       });
 
       document.addEventListener("click", (e) => {
-        if (!e.target.closest(".dropdown-area") && !e.target.closest(".menu")) {
+        if (
+          !e.target.closest(".dropdown-area") &&
+          !e.target.closest(".menu")
+        ) {
           closeAllDropdowns();
         }
       });

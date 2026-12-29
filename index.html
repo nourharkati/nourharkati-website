@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
-    <!-- Allows VS Code Live Server WebSocket locally while blocking external connections.
+    <!-- Allows VS Code Live Server WebSocket locally and Bandcamp embed iframe.
          In production, set connect-src 'none' (plus frame-ancestors, nosniff, HSTS) in your host's _headers file. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'self'; form-action 'none';"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src https://bandcamp.com; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'self'; form-action 'none';"
     />
 
     <title>Nour Harkati</title>
@@ -74,7 +74,7 @@
       }
       ::-moz-selection {
         background-color: #f1f1f1;
-        color: #323232;
+        color: #1c1c1c;
       }
 
       a,
@@ -86,11 +86,12 @@
         border: none;
         background: none;
         cursor: pointer;
-        opacity: 0.72;
+        opacity: 0.78;
         transition:
           color 0.25s var(--ease-out),
           border-color 0.25s var(--ease-out),
-          opacity 0.25s var(--ease-out);
+          opacity 0.25s var(--ease-out),
+          transform 0.25s var(--ease-out);
       }
 
       a:hover,
@@ -107,7 +108,7 @@
         outline-offset: 4px;
       }
 
-      /* ===== INFINITE 2-PHOTO REEL (raw, no shadow layer) ===== */
+      /* ===== INFINITE PHOTO REEL (raw, fades out cleanly when SHOWS opens) ===== */
       .bg-reel {
         position: fixed;
         inset: 0;
@@ -118,6 +119,13 @@
         overflow: hidden;
         background-color: var(--bg);
         touch-action: none;
+        opacity: 1;
+        transition: opacity 0.45s var(--ease-out);
+      }
+
+      body.shows-open .bg-reel {
+        opacity: 0;
+        pointer-events: none;
       }
 
       .bg-slide {
@@ -127,7 +135,7 @@
         height: 100%;
         will-change: transform;
         transform: translate3d(0, 100%, 0);
-        z-index: 1;
+        z-index: 0;
       }
 
       .bg-slide.is-current {
@@ -170,7 +178,7 @@
         font-family: "Mawzoon", "Avenir Next", sans-serif;
         font-weight: 400;
         color: var(--ink);
-        opacity: 0.85;
+        opacity: 0.88;
       }
 
       .site--header--logo a:hover,
@@ -194,7 +202,7 @@
         letter-spacing: 0.06em;
         text-transform: uppercase;
         color: var(--ink);
-        opacity: 0.9;
+        opacity: 0.78;
         padding: 4px 0;
         position: relative;
       }
@@ -214,6 +222,59 @@
         right: 0;
         height: 1px;
         background: rgba(255, 255, 255, 0.75);
+      }
+
+      /* ===== CENTERED BANDCAMP MUSIC PLAYER (photos stay visible & scrollable) ===== */
+      .music-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 45;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 96px 24px 104px;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(10px);
+        transition:
+          opacity 0.42s var(--ease-out),
+          transform 0.42s var(--ease-out),
+          visibility 0s linear 0.42s;
+        pointer-events: none;
+      }
+
+      .music-overlay.is-open {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        transition:
+          opacity 0.42s var(--ease-out),
+          transform 0.42s var(--ease-out),
+          visibility 0s;
+      }
+
+      .music-player {
+        width: min(460px, 100%);
+        max-height: 100%;
+        overflow-y: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        pointer-events: none;
+      }
+
+      .music-overlay.is-open .music-player {
+        pointer-events: auto;
+      }
+
+      .music-player::-webkit-scrollbar {
+        display: none;
+      }
+
+      .music-player iframe {
+        display: block;
+        border: 0;
+        width: 100%;
+        height: 439px;
       }
 
       /* ===== DROPDOWN AREA (LEFT — dedicated zone, below header z-index) ===== */
@@ -268,6 +329,24 @@
         pointer-events: auto;
       }
 
+      /* ===== SLEEK BACK ARROW FOR SHOWS ===== */
+      .shows-back {
+        display: inline-flex;
+        align-items: center;
+        font-size: 1.05rem;
+        line-height: 1;
+        font-weight: 400;
+        color: var(--ink);
+        opacity: 0.72;
+        padding: 2px 0 18px;
+      }
+
+      .shows-back:hover,
+      .shows-back:focus-visible {
+        opacity: 1;
+        transform: translateX(-4px);
+      }
+
       /* ===== SHOWS LIST (zero text-shadow) ===== */
       .shows-section {
         margin-bottom: 28px;
@@ -283,6 +362,7 @@
         letter-spacing: 0.14em;
         text-transform: uppercase;
         color: var(--ink);
+        opacity: 0.75;
         margin-bottom: 10px;
       }
 
@@ -359,7 +439,7 @@
         font-size: 0.9rem;
         font-weight: 500;
         color: var(--ink);
-        opacity: 0.78;
+        opacity: 0.82;
         margin-bottom: 0.3rem;
       }
 
@@ -419,7 +499,7 @@
         opacity: 0.75;
       }
 
-      /* ===== MOBILE TWEAKS (keeps desktop side-by-side show list) ===== */
+      /* ===== MOBILE TWEAKS ===== */
       @media (max-width: 600px) {
         .site--header {
           padding: 20px;
@@ -430,15 +510,27 @@
         }
 
         .menu-item {
-          font-size: 0.78rem;
+          font-size: 0.7rem;
+        }
+
+        .music-overlay {
+          padding: 150px 20px 92px;
+        }
+
+        .music-player iframe {
+          height: min(439px, calc(100dvh - 242px));
         }
 
         .dropdown-area {
           left: 20px;
           right: 20px;
           width: auto;
-          top: 132px;
-          bottom: 108px;
+          top: 136px;
+          bottom: 104px;
+        }
+
+        .shows-back {
+          padding-bottom: 14px;
         }
 
         .shows-section {
@@ -500,7 +592,7 @@
   </head>
 
   <body>
-    <!-- INFINITE 2-PHOTO REEL -->
+    <!-- INFINITE PHOTO REEL -->
     <div class="bg-reel" id="bgReel" aria-label="Photography">
       <div class="bg-slide is-current">
         <img
@@ -521,7 +613,7 @@
       <div class="bg-slide">
         <img
           src="img/nourharkati-03.jpg"
-          alt="Nour Harkati performing live — photo 2"
+          alt="Nour Harkati performing live — photo 3"
           loading="eager"
           decoding="async"
         />
@@ -552,6 +644,15 @@
         <button
           type="button"
           class="menu-item"
+          data-dropdown="music"
+          aria-expanded="false"
+          aria-controls="dropdown-music"
+        >
+          music
+        </button>
+        <button
+          type="button"
+          class="menu-item"
           data-dropdown="shows"
           aria-expanded="false"
           aria-controls="dropdown-shows"
@@ -570,15 +671,45 @@
       </nav>
     </header>
 
+    <!-- CENTERED MUSIC PLAYER (photos stay visible & scrollable behind it) -->
+    <section
+      class="music-overlay"
+      id="dropdown-music"
+      role="region"
+      aria-label="Music — Moulena"
+    >
+      <div class="music-player">
+        <iframe
+          style="border: 0; width: 100%"
+          src="https://bandcamp.com/EmbeddedPlayer/album=1015753454/size=large/bgcol=333333/linkcol=e99708/artwork=none/transparent=true/"
+          title="Moulena by Nour Harkati — Bandcamp player"
+          loading="lazy"
+        >
+          <a href="https://nourharkati.bandcamp.com/album/moulena"
+            >Moulena by Nour Harkati</a
+          >
+        </iframe>
+      </div>
+    </section>
+
     <!-- DROPDOWN AREA (LEFT — dedicated zone) -->
     <div class="dropdown-area">
-      <!-- SHOWS -->
+      <!-- SHOWS (hides photos to #0c0c0c) -->
       <section
         class="dropdown-content"
         id="dropdown-shows"
         role="region"
         aria-label="Shows"
       >
+        <button
+          type="button"
+          class="shows-back"
+          id="showsBack"
+          aria-label="Close shows list"
+        >
+          &larr;
+        </button>
+
         <div class="shows-section">
           <h2 class="shows-heading">Upcoming Shows</h2>
           <ul class="shows-list upcoming">
@@ -745,7 +876,7 @@
         yearEl.textContent = String(new Date().getFullYear());
       }
 
-      // ===== INFINITE 2-PHOTO REEL =====
+      // ===== INFINITE PHOTO REEL =====
       const slides = Array.from(document.querySelectorAll("#bgReel .bg-slide"));
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
@@ -759,6 +890,9 @@
       let cooldownUntil = 0;
 
       function advanceSlide(direction) {
+        if (document.body.classList.contains("shows-open")) {
+          return;
+        }
         const now = performance.now();
         if (slides.length < 2 || isTransitioning || now < cooldownUntil) {
           return;
@@ -776,7 +910,7 @@
           current.style.transition = "none";
           next.style.transition = "none";
           current.style.transform = `translate3d(0, ${-direction * 100}%, 0)`;
-          current.style.zIndex = "1";
+          current.style.zIndex = "0";
           next.style.transform = "translate3d(0, 0, 0)";
           next.style.zIndex = "2";
           current.classList.remove("is-current");
@@ -801,6 +935,9 @@
         current.style.transform = `translate3d(0, ${-direction * 100}%, 0)`;
 
         window.setTimeout(() => {
+          current.style.transition = "none";
+          next.style.transition = "none";
+          current.style.zIndex = "0";
           current.classList.remove("is-current");
           next.classList.add("is-current");
           currentIndex = nextIndex;
@@ -808,11 +945,15 @@
         }, SLIDE_DURATION_MS + 20);
       }
 
-      // Mouse wheel & trackpad scrolling
+      // Mouse wheel & trackpad scrolling (paused inside SHOWS)
       window.addEventListener(
         "wheel",
         (e) => {
-          if (e.target.closest(".dropdown-content.is-open")) {
+          if (
+            document.body.classList.contains("shows-open") ||
+            e.target.closest(".dropdown-content.is-open") ||
+            e.target.closest(".music-player")
+          ) {
             return;
           }
           if (Math.abs(e.deltaY) < 18) {
@@ -824,10 +965,10 @@
         { passive: false },
       );
 
-      // Mobile touch swipe
+      // Mobile touch swipe (paused inside SHOWS)
       let touchStartX = 0;
       let touchStartY = 0;
-      let touchInDropdown = false;
+      let touchBlocked = false;
 
       window.addEventListener(
         "touchstart",
@@ -836,9 +977,10 @@
           if (!touch) return;
           touchStartX = touch.clientX;
           touchStartY = touch.clientY;
-          touchInDropdown = Boolean(
-            e.target.closest(".dropdown-content.is-open"),
-          );
+          touchBlocked =
+            document.body.classList.contains("shows-open") ||
+            Boolean(e.target.closest(".dropdown-content.is-open")) ||
+            Boolean(e.target.closest(".music-player"));
         },
         { passive: true },
       );
@@ -846,7 +988,7 @@
       window.addEventListener(
         "touchend",
         (e) => {
-          if (touchInDropdown) return;
+          if (touchBlocked) return;
           const touch = e.changedTouches[0];
           if (!touch) return;
           const dx = touch.clientX - touchStartX;
@@ -858,15 +1000,19 @@
         { passive: true },
       );
 
-      // ===== DROPDOWN LOGIC =====
+      // ===== PANEL / DROPDOWN LOGIC =====
       const menuButtons = document.querySelectorAll(
         ".menu-item[data-dropdown]",
       );
-      const dropdowns = document.querySelectorAll(".dropdown-content");
+      const panels = document.querySelectorAll(
+        ".dropdown-content, .music-overlay",
+      );
+      const showsBack = document.getElementById("showsBack");
 
-      function closeAllDropdowns() {
-        dropdowns.forEach((dropdown) => {
-          dropdown.classList.remove("is-open");
+      function closeAllPanels() {
+        document.body.classList.remove("shows-open");
+        panels.forEach((panel) => {
+          panel.classList.remove("is-open");
         });
         menuButtons.forEach((btn) => {
           btn.classList.remove("is-active");
@@ -874,15 +1020,18 @@
         });
       }
 
-      function toggleDropdown(targetId) {
-        const targetDropdown = document.getElementById(`dropdown-${targetId}`);
-        if (!targetDropdown) return;
+      function togglePanel(targetId) {
+        const targetPanel = document.getElementById(`dropdown-${targetId}`);
+        if (!targetPanel) return;
 
-        const isActive = targetDropdown.classList.contains("is-open");
-        closeAllDropdowns();
+        const isActive = targetPanel.classList.contains("is-open");
+        closeAllPanels();
 
         if (!isActive) {
-          targetDropdown.classList.add("is-open");
+          targetPanel.classList.add("is-open");
+          if (targetId === "shows") {
+            document.body.classList.add("shows-open");
+          }
           const activeBtn = document.querySelector(
             `.menu-item[data-dropdown="${targetId}"]`,
           );
@@ -897,24 +1046,36 @@
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           const target = btn.getAttribute("data-dropdown");
-          if (target) toggleDropdown(target);
+          if (target) togglePanel(target);
         });
       });
 
+      if (showsBack) {
+        showsBack.addEventListener("click", (e) => {
+          e.stopPropagation();
+          closeAllPanels();
+        });
+      }
+
       document.addEventListener("click", (e) => {
-        if (!e.target.closest(".dropdown-area") && !e.target.closest(".menu")) {
-          closeAllDropdowns();
+        if (
+          !e.target.closest(".dropdown-area") &&
+          !e.target.closest(".music-player") &&
+          !e.target.closest(".menu")
+        ) {
+          closeAllPanels();
         }
       });
 
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
-          closeAllDropdowns();
+          closeAllPanels();
           return;
         }
         if (
+          document.body.classList.contains("shows-open") ||
           e.target.closest(".dropdown-content.is-open") ||
-          e.target.closest("a, button")
+          e.target.closest("a, button, iframe")
         ) {
           return;
         }
